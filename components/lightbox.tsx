@@ -34,10 +34,10 @@ interface LightboxProps {
  * 不自动播放：切换只由用户操作触发，看多久都不会被抢走。
  * z 轴必须高于鼠标轨迹画布（z-9999），否则会被轨迹层盖住。
  *
- * 原图是 3864×2176 直出分辨率的无损 WebP（每张 6.4~7.7MB），点开才
- * 开始下载会白等数秒。
+ * 原图是 3864×2176 直出分辨率的 WebP q90 压缩图（单张约 0.5~1MB），点开才
+ * 开始下载会白等片刻。
  * 因此展示分两层：thumb 封面变体立即显示（缓存命中、零等待），
- * 原图 onLoad 后淡入盖住它；同时预载相邻两张，翻页时无需再等。
+ * 原图 onLoad 后淡入盖住它；同时按省流量设置预载相邻两张，翻页时无需再等。
  *
  * 没有两侧的悬浮箭头：竖屏手机上它们会被系统工具栏 / 手势区挡住
  * （用户实测），切换入口改为底部按钮 + 图片滑动。信息与控件各自
@@ -53,7 +53,7 @@ export default function Lightbox({ items, index, onClose, onNavigate }: Lightbox
   const fullRef = useRef<HTMLImageElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [fullLoaded, setFullLoaded] = useState(false);
-  // 原图加载失败（6.4~7.7MB，弱网/中断都可能）：不能永远转圈 + 封面永糊，
+  // 原图加载失败（弱网/中断都可能）：不能永远转圈 + 封面永糊，
   // 降级为「清晰封面常驻」——至少看得见图， Esc/点遮罩退出不受影响
   const [fullFailed, setFullFailed] = useState(false);
   // 拖拽状态：区分「点按」与「真的拖了」只需 startX 与指针 id 即可判断
@@ -92,42 +92,34 @@ export default function Lightbox({ items, index, onClose, onNavigate }: Lightbox
     onNavigate((index + dir + items.length) % items.length);
   };
 
+  const stepRef = useRef(step);
+  stepRef.current = step;
+  const requestCloseRef = useRef(requestClose);
+  requestCloseRef.current = requestClose;
+
+  // 挂载期管理焦点锁定、Esc/方向键监听与背景滚动锁定：翻页时不重跑，避免强行把焦点拉回关闭钮
   useEffect(() => {
-    // 切换后重置淡入状态；若原图已在上一次预载中就绪（缓存命中），
-    // load 事件不会再触发，这里直接按 complete 标记已加载
-    setFullLoaded(false);
-    setFullFailed(false);
-    // 与「已缓存成功」对称地检查「已失败」：原图请求失败得比 effect 还快时
-    // （弱网中断、或同一 URL 已有负面缓存），error 事件在 effect 之前就派发完，
-    // onError 设上的 fullFailed 会被紧接着的 setFullFailed(false) 清掉——竞态。
-    // complete 为真且 naturalWidth 为 0 即加载失败，直接按失败降级。
-    const full = fullRef.current;
-    if (full?.complete && full.naturalWidth > 0) {
-      setFullLoaded(true);
-    } else if (full?.complete && full.naturalWidth === 0) {
-      setFullFailed(true);
-    }
     restoreRef.current = document.activeElement;
     closeRef.current?.focus();
-    // 打开期间锁滚动，避免背后的页面跟着滚
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { requestClose(); }
-      else if (e.key === "ArrowRight") step(1);
-      else if (e.key === "ArrowLeft") step(-1);
-      else if (e.key === "Tab") {
-        // 焦点锁：对话框是 aria-modal，键盘用户 Tab 一圈必须留在里面，
-        // 不能跑到底下的页面继续操作背后的链接。首尾相接循环。
+      if (e.key === "Escape") {
+        requestCloseRef.current();
+      } else if (e.key === "ArrowRight") {
+        stepRef.current(1);
+      } else if (e.key === "ArrowLeft") {
+        stepRef.current(-1);
+      } else if (e.key === "Tab") {
         const root = dialogRef.current;
         if (!root) return;
-        const items = Array.from(
-          root.querySelectorAll<HTMLElement>("button, [href], [tabindex]:not([tabindex='-1'])")
+        const focusables = Array.from(
+          root.querySelectorAll<HTMLElement>("button, [href], [tabindex]:not([tabindex='-1'])"),
         ).filter((el) => el.offsetParent !== null);
-        if (items.length === 0) return;
-        const first = items[0];
-        const last = items[items.length - 1];
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
         const active = document.activeElement;
         if (e.shiftKey && (active === first || !root.contains(active))) {
           e.preventDefault();
@@ -140,7 +132,27 @@ export default function Lightbox({ items, index, onClose, onNavigate }: Lightbox
     };
     window.addEventListener("keydown", onKey);
 
-    // 预载左右相邻的原图：看完当前这张，翻页就是即时的
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+      (restoreRef.current as HTMLElement | null)?.focus?.();
+    };
+  }, []);
+
+  // 翻页重置图片就绪状态 + 同步检查缓存命中/极速失败竞态 + 按省流量策略预载相邻原图
+  useEffect(() => {
+    setFullLoaded(false);
+    setFullFailed(false);
+    const full = fullRef.current;
+    if (full?.complete && full.naturalWidth > 0) {
+      setFullLoaded(true);
+    } else if (full?.complete && full.naturalWidth === 0) {
+      setFullFailed(true);
+    }
+
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+
     [index + 1, index - 1].forEach((i) => {
       const neighbor = items[(i + items.length) % items.length];
       if (neighbor) {
@@ -148,14 +160,7 @@ export default function Lightbox({ items, index, onClose, onNavigate }: Lightbox
         im.src = neighbor.src;
       }
     });
-
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
-      (restoreRef.current as HTMLElement | null)?.focus?.();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index]);
+  }, [index, items]);
 
   const onStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;

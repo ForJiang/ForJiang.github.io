@@ -485,3 +485,78 @@ html.webkit .glass-soft {
     padding-bottom: 100px;
   }
 }
+
+/*
+ * 专辑九宫格菜单切歌动效（components/ui/project-album-menu.tsx）：
+ * 切歌舞台微缩放淡入、黑胶盘图标缓慢旋转、三柱均衡器（纯 scaleY 合成器动画）。
+ */
+@keyframes album-stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.album-stage-enter {
+  animation: album-stage-in 0.28s cubic-bezier(0.215, 0.61, 0.355, 1) both;
+}
+
+@keyframes album-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.album-disc-spin {
+  animation: album-spin 9s linear infinite;
+}
+
+@keyframes album-eq-bounce {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.album-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.album-eq > span {
+  display: block;
+  width: 2.5px;
+  height: 100%;
+  border-radius: 9999px;
+  background-color: #fff;
+  transform-origin: bottom;
+  animation: album-eq-bounce 0.9s ease-in-out infinite;
+}
+
+.album-eq > span:nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.album-eq > span:nth-child(3) {
+  animation-delay: -0.6s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .album-stage-enter,
+  .album-disc-spin,
+  .album-eq > span {
+    animation: none;
+  }
+  .album-eq > span {
+    transform: scaleY(0.7);
+  }
+}

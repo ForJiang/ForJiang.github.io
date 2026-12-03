@@ -5,7 +5,7 @@
  * © 2026 ForJiang. 个人主页项目源码。
  */
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { Menu, Languages, Check } from "lucide-react";
 import { useLanguage } from "./language-context";
@@ -28,7 +28,7 @@ import { scrollToSection } from "@/lib/ui-kit";
  * 反馈）；高度过渡对未知内容高度也天然适配，0fr 态 visibility:hidden，
  * 收起后链接不进 Tab 焦点序。
  */
-const NAV_IDS = ["about", "skills", "projects", "videos", "contact"] as const;
+const NAV_IDS = ["about", "skills", "projects", "gallery", "videos", "contact"] as const;
 
 /** 语言菜单的固定条目（顺序与轮换顺序一致）：名称用各语言的自我称谓 */
 const LANG_ITEMS: { id: Lang; label: string }[] = [

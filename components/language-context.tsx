@@ -22,7 +22,6 @@ interface LanguageValue {
   lang: Lang;
   // 四种语言的字典结构相同，取并集类型（字面量类型装不下其他语言的文案）
   t: (typeof translations)[Lang];
-  toggleLang: () => void;
   /** 直接切换到指定语言（语言菜单用）：state + storage + html lang 三同步 */
   setLang: (lang: Lang) => void;
 }
@@ -77,14 +76,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = HTML_LANG[next];
   };
 
-  const toggleLang = () => {
-    // 轮换：简体 → English → 日本語 → 繁體 → 简体
-    const idx = LANG_ORDER.indexOf(lang);
-    changeLang(LANG_ORDER[(idx + 1) % LANG_ORDER.length]);
-  };
-
   return (
-    <LanguageContext.Provider value={{ lang, t: translations[lang], toggleLang, setLang: changeLang }}>
+    <LanguageContext.Provider value={{ lang, t: translations[lang], setLang: changeLang }}>
       {children}
     </LanguageContext.Provider>
   );

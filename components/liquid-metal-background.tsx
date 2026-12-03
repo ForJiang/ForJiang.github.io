@@ -5,7 +5,7 @@
  * © 2026 ForJiang. 个人主页项目源码。
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LiquidMetal } from "@paper-design/shaders-react";
 
 /**
@@ -36,8 +36,19 @@ interface ShaderMountLike {
 
 export default function LiquidMetalBackground() {
   const wrapRef = useRef<HTMLDivElement>(null);
+  // 首帧保持 false 与服务端渲染一致，挂载后监听系统减少动态偏好并把 speed 设为 0
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReducedMotion(mq.matches);
+    sync();
+    mq.addEventListener?.("change", sync);
+    return () => mq.removeEventListener?.("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion) return;
     let cancelled = false;
     let raf = 0;
 
@@ -98,11 +109,14 @@ export default function LiquidMetalBackground() {
         await new Promise((r) => setTimeout(r, 100));
         if (cancelled) return;
       }
-      for (const tier of QUALITY_TIERS) {
+      for (let i = 0; i < QUALITY_TIERS.length; i++) {
         if (cancelled) return;
-        getMount()?.setMaxPixelCount?.(tier);
-        await new Promise((r) => setTimeout(r, 500)); // 等 resize 与合成稳定
-        if (cancelled) return;
+        // 索引 0 已由 JSX maxPixelCount 初始化，跳过重复调用 setMaxPixelCount 引发的重编空等
+        if (i > 0) {
+          getMount()?.setMaxPixelCount?.(QUALITY_TIERS[i]);
+          await new Promise((r) => setTimeout(r, 500)); // 等 resize 与合成稳定
+          if (cancelled) return;
+        }
         const effectiveMs = await measureFrameTime();
         if (cancelled) return;
         if (effectiveMs <= TARGET_FRAME_MS) return; // 该档位能稳住满帧，停在这里
@@ -113,7 +127,7 @@ export default function LiquidMetalBackground() {
       cancelled = true;
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [reducedMotion]);
 
   return (
     <div
@@ -149,7 +163,7 @@ export default function LiquidMetalBackground() {
         contour={0.35}
         shiftRed={0.15}
         shiftBlue={0.15}
-        speed={0.7}
+        speed={reducedMotion ? 0 : 0.7}
         maxPixelCount={QUALITY_TIERS[0]}
         style={{ width: "100%", height: "100%" }}
       />

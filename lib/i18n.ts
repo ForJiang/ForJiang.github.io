@@ -17,6 +17,7 @@ export const translations = {
       about: "关于",
       skills: "技能",
       projects: "项目",
+      gallery: "插画",
       videos: "视频",
       contact: "联系",
       menu: "打开菜单",
@@ -70,6 +71,8 @@ export const translations = {
         demoCta: "在线试用",
         prevProject: "上一个项目",
         nextProject: "下一个项目",
+        nowPlaying: "正在播放",
+        trackListLabel: "专辑曲目 · 九宫格菜单",
         items: [
           {
             name: "RVC 声音克隆",
@@ -87,7 +90,7 @@ export const translations = {
           },
           {
             name: "hello 手写动画演示页",
-            desc: "零依赖纯静态页：黑灰体素地形背景之上，hello 三个字母逐笔手写描出（3.5 秒），字标还是实时光源——按椭圆衰减照亮附近体素顶面与右面，再叠一层逐像素加法渐变光池。字标下方挂着同风格实时时钟，按 R 重播；SVG 描边复刻 Apple Hello 动画，无 React、无构建。",
+            desc: "零依赖纯静态页：黑灰体素地形背景之上，hello 五个字母逐笔手写描出（3.5 秒），字标还是实时光源——按椭圆衰减照亮附近体素顶面与右面，再叠一层逐像素加法渐变光池。字标下方挂着同风格实时时钟，按 R 重播；SVG 描边复刻 Apple Hello 动画，无 React、无构建。",
             tags: ["JavaScript", "SVG", "Canvas", "零依赖"],
             repo: "https://github.com/ForJiang/forjiang-hello",
             demo: "https://forjiang.github.io/forjiang-hello/",
@@ -175,6 +178,11 @@ export const translations = {
       emailCta: "发送邮件",
       bilibiliCta: "哔哩哔哩",
     },
+    notFound: {
+      title: "页面走丢了",
+      desc: "你要找的内容不在这里，回首页看看吧。",
+      backHome: "返回首页",
+    },
   },
   en: {
     a11y: { skip: "Skip to content" },
@@ -182,6 +190,7 @@ export const translations = {
       about: "About",
       skills: "Skills",
       projects: "Projects",
+      gallery: "Art",
       videos: "Videos",
       contact: "Contact",
       menu: "Menu",
@@ -234,6 +243,8 @@ export const translations = {
         demoCta: "Live demo",
         prevProject: "Previous project",
         nextProject: "Next project",
+        nowPlaying: "NOW PLAYING",
+        trackListLabel: "ALBUM TRACKLIST",
         items: [
           {
             name: "RVC Sound Clone",
@@ -339,6 +350,11 @@ export const translations = {
       emailCta: "Email Me",
       bilibiliCta: "Bilibili",
     },
+    notFound: {
+      title: "Page Not Found",
+      desc: "The page you are looking for isn't here. Let's head back home.",
+      backHome: "Back to Home",
+    },
   },
   ja: {
     a11y: { skip: "本文へスキップ" },
@@ -346,6 +362,7 @@ export const translations = {
       about: "自己紹介",
       skills: "スキル",
       projects: "プロジェクト",
+      gallery: "イラスト",
       videos: "動画",
       contact: "お問い合わせ",
       menu: "メニュー",
@@ -369,7 +386,7 @@ export const translations = {
       heading: "アイデアを製品に変えるのが好きな開発者",
       paragraphs: [
         "こんにちは！ForJiang です。高校生で、プログラミングを愛する学習者です。はじめて Hello, World を書いたときから、コードでアイデアを現実にする過程に魅了されてきました。",
-        "ここ数年、フロントエンド、バックエンド、そして小さなプロジェクトに挑戦しながらプログラミングを学んできました。インタラクションの細部を磨いたり、パフォーマンスを最適化したり、複雑な問題をシンプルに分解する達成感が何よりも好きです。まだ学習の途中ですが、今後もっと面白い作品を作っていくのを楽しみにしています。",
+        "ここ数年で、ブラウザ上の音声クローンや 3D ガウススプラットからファイル暗号化、昼夜境界線付きの世界時計、AR ビューファインダーまで、完全静的かつオフラインで動作する一連の Web ツールを作り上げ、どのアイデアも実際に使える製品へと磨き上げてきました。インタラクションの細部を詰めたり、パフォーマンスを最適化したり、複雑な問題をシンプルな設計へ分解する達成感が何よりも好きです。まだ学びの途中ですが、これからさらに面白い作品を作っていくのが楽しみです。",
         "コードを書いていないときは、写真、ランニング、技術コミュニティでの学習ノート共有を楽しんでいます。面白いアイデアがあれば、あるいは一緒にコードについて語りたいときも、いつでも気軽に連絡してください！",
       ],
     },
@@ -398,6 +415,8 @@ export const translations = {
         demoCta: "デモを見る",
         prevProject: "前のプロジェクト",
         nextProject: "次のプロジェクト",
+        nowPlaying: "再生中",
+        trackListLabel: "トラックリスト",
         items: [
           {
             name: "RVC ボイスクローン",
@@ -415,7 +434,7 @@ export const translations = {
           },
           {
             name: "hello 手書きアニメデモ",
-            desc: "ゼロ依存の純静的ページ：黒グレーのボクセル地形を背景に、hello の 3 文字を 3.5 秒かけて一画ずつ手書き描画。ワードマーク自体がライブ光源——楕円減衰で近くのボクセル上面と右面を照らし、ピクセルごとの加算グラデーション光池を重ねます。ワードマークの下には同スタイルのライブ時計。R キーで再生。Apple Hello アニメーションを SVG ストロークで再現、React もビルドもなし。",
+            desc: "ゼロ依存の純静的ページ：黒グレーのボクセル地形を背景に、hello の 5 文字を 3.5 秒かけて一画ずつ手書き描画。ワードマーク自体がライブ光源——楕円減衰で近くのボクセル上面と右面を照らし、ピクセルごとの加算グラデーション光池を重ねます。ワードマークの下には同スタイルのライブ時計。R キーで再生。Apple Hello アニメーションを SVG ストロークで再現、React もビルドもなし。",
             tags: ["JavaScript", "SVG", "Canvas", "ゼロ依存"],
             repo: "https://github.com/ForJiang/forjiang-hello",
             demo: "https://forjiang.github.io/forjiang-hello/",
@@ -503,6 +522,11 @@ export const translations = {
       emailCta: "メールを送る",
       bilibiliCta: "ビリビリ",
     },
+    notFound: {
+      title: "ページが見つかりません",
+      desc: "お探しのページはここにはありません。ホームへ戻りましょう。",
+      backHome: "ホームへ戻る",
+    },
   },
   "zh-TW": {
     a11y: { skip: "跳到主要內容" },
@@ -510,6 +534,7 @@ export const translations = {
       about: "關於",
       skills: "技能",
       projects: "專案",
+      gallery: "插畫",
       videos: "影片",
       contact: "聯絡",
       menu: "開啟選單",
@@ -533,8 +558,8 @@ export const translations = {
       heading: "一個喜歡把想法變成產品的開發者",
       paragraphs: [
         "你好！我是 ForJiang，一名高中生，也是一個熱愛寫程式的學習者。從第一次寫下 Hello, World 開始，我就迷上了用程式碼把想法變成現實的過程。",
-        "過去幾年，我一直在學習寫程式，嘗試過前端、後端和一些小專案，也不斷摸索如何把課堂之外的想法做成真正能運行的東西。我尤其享受打磨互動細節、優化效能，以及把複雜問題拆解成簡單方案時的成就感。雖然現在還在學習階段，但我很期待未來能做出更多有意思的作品。",
-        "不寫程式的時候，我喜歡攝影、跑步，以及在技術社群分享自己的學習筆記。如果你有趣的想法，或者願意一起交流寫程式，歡迎隨時找我聊聊！",
+        "這幾年我一直在寫程式，做出了一批純靜態、可離線使用的網頁工具——從瀏覽器端的聲音克隆、3D 高斯潑濺，到檔案加密、晨昏線世界時鐘與 AR 取景器，每一件都從想法一路打磨到真正能用的產品。我尤其享受打磨互動細節、優化效能，以及把複雜問題拆解成簡單方案時的成就感。雖然現在還在學習階段，但我很期待未來能做出更多有意思的作品。",
+        "不寫程式的時候，我喜歡攝影、跑步，以及在技術社群分享自己的學習筆記。如果你有有趣的想法，或者願意一起交流寫程式，歡迎隨時找我聊聊！",
       ],
     },
     skills: {
@@ -562,6 +587,8 @@ export const translations = {
         demoCta: "線上試用",
         prevProject: "上一個專案",
         nextProject: "下一個專案",
+        nowPlaying: "正在播放",
+        trackListLabel: "專輯曲目 · 九宮格選單",
         items: [
           {
             name: "RVC 聲音克隆",
@@ -579,7 +606,7 @@ export const translations = {
           },
           {
             name: "hello 手寫動畫展示頁",
-            desc: "零依賴純靜態頁：黑灰體素地形背景之上，hello 三個字母逐筆手寫描出（3.5 秒），字標還是即時光源——按橢圓衰減照亮附近體素頂面與右面，再疊一層逐像素加法漸層光池。字標下方掛著同風格即時時鐘，按 R 重播；SVG 描邊復刻 Apple Hello 動畫，無 React、無建置。",
+            desc: "零依賴純靜態頁：黑灰體素地形背景之上，hello 五個字母逐筆手寫描出（3.5 秒），字標還是即時光源——按橢圓衰減照亮附近體素頂面與右面，再疊一層逐像素加法漸層光池。字標下方掛著同風格即時時鐘，按 R 重播；SVG 描邊復刻 Apple Hello 動畫，無 React、無建置。",
             tags: ["JavaScript", "SVG", "Canvas", "零依賴"],
             repo: "https://github.com/ForJiang/forjiang-hello",
             demo: "https://forjiang.github.io/forjiang-hello/",
@@ -666,6 +693,11 @@ export const translations = {
       subtitle: "有想法？最快的方式是直接給我寫郵件 🚀",
       emailCta: "發送郵件",
       bilibiliCta: "嗶哩嗶哩",
+    },
+    notFound: {
+      title: "頁面走丟了",
+      desc: "你要找的內容不在這裡，回首頁看看吧。",
+      backHome: "返回首頁",
     },
   },
 } as const;
