@@ -67,7 +67,7 @@ export const PROJECT_METAS = [
   {
     id: "MomoTalk",
     repo: "https://github.com/ForJiang/MomoTalk",
-    demo: "https://forjiang.github.io/momotalk",
+    demo: "https://forjiang.github.io/MomoTalk",
   },
 ] as const satisfies readonly ProjectMeta[];
 

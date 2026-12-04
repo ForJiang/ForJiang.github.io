@@ -24,7 +24,7 @@
 | [AR 取景器](https://github.com/ForJiang/arcam) | 照片或实时相机里把立绘/MMD 3D 模型按针孔透视贴地摆放，接触阴影、批量出图、一键抠图、导出配方 | [试用](https://forjiang.github.io/arcam/) |
 | [AL-1S 爱丽丝终端](https://github.com/ForJiang/AL-1S) | 蔚蓝档案·天童爱丽丝主题粉丝站：中/日/英/繁四语角色终端（档案/数值/技能/语音/MomoTalk 模拟），纯静态零依赖 | [试用](https://forjiang.github.io/AL-1S/) |
 | [Token 可视化](https://github.com/ForJiang/token) | 把一句话拆成一个个 Token 的可视化：真实 GPT 词表（o200k/cl100k/p50k/r50k）本地切分、悬停读 Token ID、关系图谱，四语界面 | [试用](https://forjiang.github.io/token/) |
-| [MomoTalk 桃信](https://github.com/ForJiang/MomoTalk) | 蔚蓝档案 MomoTalk 通讯模拟与 AI 对话应用：内建全角色学生库、对话内人设补充设定、本地 Ollama/云端 LLM 接入、语音合成与深浅色模式，支持四语与多端 | [试用](https://forjiang.github.io/momotalk) |
+| [MomoTalk 桃信](https://github.com/ForJiang/MomoTalk) | 蔚蓝档案 MomoTalk 通讯模拟与 AI 对话应用：内建全角色学生库、对话内人设补充设定、本地 Ollama/云端 LLM 接入、语音合成与深浅色模式，支持四语与多端 | [试用](https://forjiang.github.io/MomoTalk) |
 
 ## 功能
 
@@ -93,7 +93,7 @@ personal-website/
 │   ├── favicon-<hash8>.jpg        # apple-touch-icon 用（直角、整幅不透明，256×256）
 │   ├── favicon-rounded-<hash8>.png # 标签页图标（128×128 圆角，四角透明）
 │   ├── images/                   # 4 张插画的 3864×2176 原图（WebP q90）+ AVIF/WebP 封面变体
-│   └── momotalk/                 # 静态托管的 MomoTalk v1.30.1 Web 版子应用（含 AI/语音扩展）
+│   └── MomoTalk/                 # 静态托管的 MomoTalk v1.30.1 Web 版子应用（含 AI/语音扩展）
 ├── assets/
 │   └── favicon-master.png       # 站点图标/分享卡源图（不进 public/，运行时无请求）
 ├── scripts/
@@ -159,7 +159,7 @@ node scripts/generate-images.mjs
 
 母版清单在 `scripts/generate-images.mjs` 顶部的 `NAMES` 数组里，新增图片要同步加进去。`findMaster` 会优先读取目录中放入的新原生图（`.png`/`.jpg`/`.webp`），只有找不到新原图时才回退复用既有的 `-full-*.webp`（且跳过再次 q90 压缩），所以换图只需放新原图重跑，调整变体质量只需直接重跑。脚本会自动清理不再被引用的旧哈希孤儿变体，重跑幂等不留冗余文件。
 
-**高清原图为 1:1 分辨率 + q90 有损压缩**（2026-10 起保持直出分辨率；2026-10-10 从 lossless 改 q90 有损）：ComfyUI 直出 3864×2176 PNG 单张 10~12MB，WebP lossless 后每张 6.4~7.7MB（四张 27.8MB）对弱网灯箱加载过重——改 q90 有损后每张 0.5~1MB（四张约 2.76MB，**`-90%`**；加上 `public/images/` 全部封面变体共 3.44MB；主站未合入 `/momotalk` 前产物约 5.1MB，合入 `public/momotalk/` 静态子应用约 17.65MB 后 `public/` 合计 21.21MB）。只在灯箱打开与画廊预热时加载，首屏不为它付流量；省流量模式（Save-Data）连预热都不做。
+**高清原图为 1:1 分辨率 + q90 有损压缩**（2026-10 起保持直出分辨率；2026-10-10 从 lossless 改 q90 有损）：ComfyUI 直出 3864×2176 PNG 单张 10~12MB，WebP lossless 后每张 6.4~7.7MB（四张 27.8MB）对弱网灯箱加载过重——改 q90 有损后每张 0.5~1MB（四张约 2.76MB，**`-90%`**；加上 `public/images/` 全部封面变体共 3.44MB；主站未合入 `/MomoTalk` 前产物约 5.1MB，合入 `public/MomoTalk/` 静态子应用约 17.65MB 后 `public/` 合计 21.21MB）。只在灯箱打开与画廊预热时加载，首屏不为它付流量；省流量模式（Save-Data）连预热都不做。
 
 封面变体统一从 `full` 母版缩放；直接复用已生成 `-full-*.webp` 时不再重复做有损压缩，重跑脚本只会产出完全一致的哈希文件名，做到真正的幂等重跑。
 
@@ -332,6 +332,6 @@ iMessage 对链接预览缓存很凶：部署后老会话里可能仍是旧样�
 | [World Clock](https://github.com/ForJiang/time) | Fullscreen world clock: 4-level geolocation + centered second-level time, hand-drawn world map with a live day/night terminator by longitude (Meeus algorithm, Python/JS dual implementation) | [Try](https://forjiang.github.io/time/) |
 | [AR Viewfinder](https://github.com/ForJiang/arcam) | Place character art / MMD 3D models into photos or the live camera with pinhole perspective: contact shadows, batch rendering, one-click matting, recipe export | [Try](https://forjiang.github.io/arcam/) |
 | [AL-1S Terminal](https://github.com/ForJiang/AL-1S) | Blue Archive Tendou Aris fan site: 4-language character terminal (profile / stats / skills / voice / MomoTalk simulator), pure static zero-dependency | [Try](https://forjiang.github.io/AL-1S/) |
-| [MomoTalk](https://github.com/ForJiang/MomoTalk) | Blue Archive MomoTalk chat simulator & AI roleplay app: full student roster, in-chat persona & supplemental lore editing, local Ollama / cloud LLM chat, TTS, light/dark mode, 4-language UI & multi-platform | [Try](https://forjiang.github.io/momotalk) |
+| [MomoTalk](https://github.com/ForJiang/MomoTalk) | Blue Archive MomoTalk chat simulator & AI roleplay app: full student roster, in-chat persona & supplemental lore editing, local Ollama / cloud LLM chat, TTS, light/dark mode, 4-language UI & multi-platform | [Try](https://forjiang.github.io/MomoTalk) |
 
 License: [GPL-3.0](LICENSE) © 2026 ForJiang

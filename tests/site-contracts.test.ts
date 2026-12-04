@@ -27,7 +27,7 @@ test("G-1 / G-6 防回归：RevealText 默认 stagger = 0 且 page.tsx 无死导
   assert.equal(/\bExternalLink\b/.test(page), false);
 });
 
-test("静态导出契约（out/ 存在时验证）：SEO 文件、404、/momotalk 与关键 CSS 类", () => {
+test("静态导出契约（out/ 存在时验证）：SEO 文件、404、/MomoTalk 与关键 CSS 类", () => {
   const outDir = path.join(root, "out");
   if (!fs.existsSync(outDir)) return;
 
@@ -36,14 +36,14 @@ test("静态导出契约（out/ 存在时验证）：SEO 文件、404、/momotal
     "out/404.html",
     "out/robots.txt",
     "out/sitemap.xml",
-    "out/momotalk/index.html",
+    "out/MomoTalk/index.html",
   ]) {
     assert.equal(fs.existsSync(path.join(root, rel)), true, `缺少构建产物 ${rel}`);
   }
 
   const sitemap = read("out/sitemap.xml");
   assert.match(sitemap, /https:\/\/forjiang\.github\.io\//);
-  assert.match(sitemap, /https:\/\/forjiang\.github\.io\/momotalk\//);
+  assert.match(sitemap, /https:\/\/forjiang\.github\.io\/MomoTalk\//);
 
   const cssDir = path.join(root, "out/_next/static/css");
   const cssText = fs
