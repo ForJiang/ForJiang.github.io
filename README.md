@@ -37,7 +37,7 @@
 - 点击封面图打开全屏灯箱：**立即显示已缓存的封面变体（轻模糊过渡）**，3864×2176 **ComfyUI 直出分辨率**的 WebP 原图（q90 有损，单张 ~0.5-1MB）在后台下载、就绪后淡入盖住它（分辨率仍 1:1 直出；2026-10 起改有损压缩，肉眼与无损难辨但弱网加载从 7MB 降到 ~1MB）。图片**左右滑动切换**（也可以用键盘方向键），底部是「上一张 / 页码 / 下一张」合成的一行居中控件，**不自动播放**——切换只由用户操作触发；**点遮罩暗处 / Esc / 右上角 X 都能关**。原图还有两级预热：画廊进入视口后按顺序预载全部原图，桌面端悬停卡片立即预载该张，翻页时相邻原图也已预载——省流量模式（Save-Data）不预热。**原图下载失败不卡死**：转圈停、模糊褪去，清晰封面常驻当正片看（退出通道照常）——失败可能比 React 的 effect 到得还快（弱网、同 URL 负面缓存），所以加载完成态由 effect 统一判据（`complete` + `naturalWidth`）而非只靠 `onError`。灯箱代码本身按需加载（`dynamic`），画廊进入视口时顺手把 chunk 拉下来，点开时无需再等网络
 - 联系方式与页脚带 Email / GitHub / Bilibili / Pixiv / X / Telegram 入口（CC0 `simple-icons` 品牌标志），全部渲染为真实 `<a>`（外链带 `noopener noreferrer`），可中键新标签打开
 - 视频板块是「点击播放」：先显示视频封面（1280×720 WebP，25KB，懒加载——它在第六屏下方，不与首屏抢带宽）+ 播放键，点一下才注入带 `autoplay=1` 的 B 站播放器 iframe。点击目标在同文档里，不存在跨域 iframe「第一下只激活、第二下才播」的问题（iOS Safari 上尤其明显）；不看视频的访客完全不下载播放器（几 MB 的 JS），`preconnect` 仍提前建好连接，点开时省掉 DNS + TLS（`components/video-player.tsx`）。容器 1440px 上限，宽屏接近满幅
-- 实战项目采用「音乐专辑切歌九宫格菜单」（`components/ui/project-album-menu.tsx`）：左侧「正在播放」专辑舞台呈现黑胶盘旋转标识、曲目封面视窗、完整介绍、技术栈标签、GitHub/演示真实 `<a>` 入口与分曲进度条，右侧 3×3 九宫格曲目格（第 10 项跨栏收尾）支持点击切歌、上一首/下一首及方向键 / Home / End 键盘导航
+- 实战项目采用「上方大面积展示 + 下方三行渐暗竖向滚轮切歌菜单」（`components/ui/project-album-menu.tsx`）：上方展示当前选中项目的黑胶封套视窗、完整介绍、技术标签、GitHub/演示真实 `<a>` 入口与 10 段曲目跳转条；下方竖向菜单每次仅显示 3 条（第 1 项高亮、第 2/3 项逐级变暗并带底部渐隐遮罩），支持鼠标滚轮上下切换、触屏滑切、点击与方向键 / Home / End 键盘导航
 - 全站深色玻璃拟态面板，白色文字系统，任意液滴位置下保持可读（Safari 上大面积卡片自动降级为不透明深色底，见「Safari 性能专项」）
 - Safari / iOS 性能专项：逐字动画纯 CSS transition（合成器动画）、卡片对 WebKit 去大面积 backdrop 模糊、逐字 blur 超过 48 单元自动关闭，均经 Playwright WebKit 实测归因
 - 按钮采用指针扩散填充动画：圆形背景从鼠标进入的位置展开铺满、文字反色（`components/ui/origin-button.tsx`）；Hero 标题按平衡占位居于视口正中，双行动按钮随后上浮入场
@@ -76,7 +76,7 @@ personal-website/
 │       ├── badge.tsx / button.tsx / card.tsx   # shadcn/ui 组件（按站点实际用法裁剪，无变体系统）
 │       ├── liquid-metal-hero.tsx               # Hero 区
 │       ├── origin-button.tsx                   # 指针扩散填充按钮（支持 href 渲染真实 <a>）
-│       ├── project-album-menu.tsx              # 音乐专辑切歌风格九宫格项目菜单
+│       ├── project-album-menu.tsx              # 上方大展示 + 下方三行渐暗竖向滚轮切歌菜单
 │       └── reveal-text.tsx                     # 逐字模糊上浮揭示动画（纯 CSS transition）
 ├── lib/
 │   ├── favicon-inline.ts         # 主图标的圆角 PNG 内联 data URI
@@ -257,7 +257,7 @@ iMessage 对链接预览缓存很凶：部署后老会话里可能仍是旧样�
 
 **移动端菜单（`site-nav.tsx`）**：两个用户截图反馈过的观感问题，根因都不在「菜单」本身。① 色差：标题行自带 `bg-black/50`，展开的菜单面板又自带一层 `bg-black/70` + 模糊，两层半透明合成后面板比标题行黑一截，交界一道缝——半透明背景不能跟着 DOM 嵌套各自带一份，面板会和祖先层复合。改成标题行与菜单共用外层唯一一层背景，任何状态同色。② 生硬：面板原是 `{menuOpen && …}` 条件渲染，一出现就是终态、没有中间帧。改为面板常驻 DOM + `grid-template-rows: 0fr → 1fr` 过渡（内容高度未知也能平滑展开，比 `max-height` 估高精确），0fr 态 `visibility: hidden` 并用 `transition: visibility 0s linear 0.32s` 延迟切换，两个方向都先播动画再改可见性；`prefers-reduced-motion` 下直接关过渡。配套的回归断言也要跟着换：面板常驻后 DOM 里同类链接恒为全量，「收起」不能再数元素个数，要看高度 + `visibility` + `aria-hidden` + 不可聚焦（顺带一个 WebKit 探针坑：`checkVisibility()` 不认祖先的 `visibility: hidden`，判定隐藏要用继承后的计算值；零高裁剪容器里的链接也仍有布局矩形，命中测试扫描必须先按可见性过滤候选）。
 
-**项目九宫格专辑菜单（`project-album-menu.tsx`）**：原 3 份克隆横向轮播会带来 30 张卡片 DOM 与百余个重复焦点，现已改为「左侧正在播放主舞台 + 右侧 3×3 九宫格曲目菜单（第 10 项跨栏收尾）」。切换曲目仅更新当前选中状态并通过 `aria-live="polite"` 播报，支持鼠标点击、上下曲切换、分曲进度条跳转及方向键 / `Home` / `End` 键盘导航。
+**竖向三行滚轮项目菜单（`project-album-menu.tsx`）**：改为「上方大面积当前项目展示 + 下方三行由亮到暗渐隐的竖向切歌菜单」。每次仅渲染 3 条可见曲目（当前高亮 + 后两首逐级变暗并配合 `.playlist-fade-mask` 底部渐隐），菜单容器独立监听 `{ passive: false }` 的 `wheel` 事件（带方向重置与 160ms 冷却防触控板连跳），同时保留顶部 10 段进度条便于一键直达任意项目及方向键 / `Home` / `End` 键盘导航。
 
 **动画零依赖**：站点曾用 framer-motion 驱动按钮填充、卡片入场与灯箱，后来发现它不适合大量元素的逐帧动画（见下面第 8 条与「Safari 性能专项」），先把逐字揭示改成了纯 CSS；再盘点剩余用途——区块入场是「透明 + 下移 → 原位」的一次性淡入、按钮填充是 transform 过渡、按下反馈是 :active、灯箱是遮罩淡入淡出——全都是 CSS 原生表达，为一个按钮动画背整座库不值，于是 framer-motion 整个移除（First Load JS 146kB → 120kB，页面代码块 58.6kB → 32.4kB；此后增量到 122kB / 34.2kB，多出的来自视频点击播放组件与两张项目卡）。现在的分工：进入视口的触发用自写 IO 钩子 `lib/use-in-view.ts`，区块入场包装在 `components/enter-block.tsx`，过渡本体全在 `globals.css`。**新增动画先问一句能不能一行 CSS 写出来**；确实需要 JS 驱动的，也别为此重新引入动画库。注意 CSS 动画不要用 Tailwind 的 `-translate-x-1/2` 之类工具类与内联 transform 混写同一属性（`origin-button.tsx` 的填充圆是「平移居中 + 缩放」写进同一个 transform 的例子）。
 

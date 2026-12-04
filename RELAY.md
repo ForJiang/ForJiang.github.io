@@ -47,7 +47,7 @@ personal-website/
 │       ├── badge.tsx / button.tsx / card.tsx   # shadcn/ui 组件 (已裁掉未用变体，Button 支持 href 真实 <a>)
 │       ├── liquid-metal-hero.tsx               # Hero 区 (居中平衡占位 + 双 CTA)
 │       ├── origin-button.tsx                   # 指针扩散填充按钮
-│       ├── project-album-menu.tsx              # 音乐专辑切歌九宫格项目菜单
+│       ├── project-album-menu.tsx              # 上方大展示 + 下方三行渐暗竖向滚轮切歌菜单
 │       └── reveal-text.tsx                     # 逐字模糊上浮揭示动画 (纯 CSS transition)
 ├── lib/
 │   ├── favicon-inline.ts         # 主图标的圆角 PNG 内联 data URI
@@ -81,7 +81,7 @@ personal-website/
 |------|------|
 | `about` | 玻璃拟态自我介绍面板，高中生/学习者身份 |
 | `skills` | 技术栈分组卡片（前端与可视化 / 浏览器端 AI 与媒体 / 工程与算法） |
-| `projects` | 音乐专辑切歌九宫格项目菜单（10 个离线工具：左侧正在播放主舞台 + 右侧 3×3 九宫格及末行跨栏，支持方向键切歌） |
+| `projects` | 上方大面积当前项目展示 + 下方三行渐暗竖向滚轮切歌菜单（10 个离线工具，每次仅显示 3 项，支持滚轮/触屏/点击/方向键切歌） |
 | `gallery` | AI 插画卡片（4 张，封面固定 16:9，点击开灯箱） |
 | `videos` | 视频点击播放：封面 WebP + 播放键，点击注入 autoplay 播放器（iframe，1440px 上限） |
 | `contact` | 邮件 / GitHub / Bilibili / Pixiv / X / Telegram 六个真实 `<a>` 链接 + 页脚同款图标 |
@@ -212,7 +212,7 @@ a4c401e fix: 中文逐字之间的多余间距——reveal-gap 按源文本空�
 | Hero 区 | ✅ | components/ui/liquid-metal-hero.tsx | 标题居中占位 + 双行动按钮 |
 | 关于我 | ✅ | app/page.tsx, lib/i18n.ts | 高中生身份, 玻璃面板 |
 | 技能展示 | ✅ | app/page.tsx, lib/i18n.ts | 3 组卡片, 按真实项目技术栈 |
-| 实战项目专辑菜单 | ✅ | components/ui/project-album-menu.tsx | 10 个项目，正在播放主舞台 + 3×3 九宫格（第 10 项跨栏收尾），支持方向键切歌 |
+| 实战项目菜单 | ✅ | components/ui/project-album-menu.tsx | 10 个项目，上方正在播放大舞台 + 下方三行渐暗竖向菜单，支持鼠标滚轮/触屏/方向键切歌 |
 | AI 插画 + 灯箱 | ✅ | app/page.tsx, components/lightbox.tsx | 4 张插画, 16:9 封面, 原图 1:1 WebP q90（3864×2176，约 2.8MB） |
 | 视频板块 | ✅ | app/page.tsx, app/layout.tsx | B 站外链播放器, 点击注入 + preconnect |
 | 联系方式 | ✅ | app/page.tsx | 邮件/GitHub/Bilibili/Pixiv/X/Telegram 真实 `<a>` 链接 |

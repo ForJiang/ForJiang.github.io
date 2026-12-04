@@ -325,7 +325,7 @@ function HomeContent() {
             subtitleDelay={0.35}
           />
 
-          {/* 音乐专辑切歌风格九宫格菜单：左侧「正在播放」主舞台，右侧 3×3 九宫格曲目菜单（第 10 项跨栏收尾） */}
+          {/* 上下结构「音乐播放器」项目菜单：上方大面积当前项目展示，下方三行渐暗竖向滚轮切歌菜单 */}
           <EnterBlock delay={0.1}>
             <ProjectAlbumMenu
               items={t.skills.projects.items}
@@ -334,6 +334,7 @@ function HomeContent() {
               nextLabel={t.skills.projects.nextProject}
               nowPlayingLabel={t.skills.projects.nowPlaying}
               trackListLabel={t.skills.projects.trackListLabel}
+              scrollHint={t.skills.projects.scrollHint}
             />
           </EnterBlock>
         </div>

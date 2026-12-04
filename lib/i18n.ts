@@ -72,7 +72,8 @@ export const translations = {
         prevProject: "上一个项目",
         nextProject: "下一个项目",
         nowPlaying: "正在播放",
-        trackListLabel: "专辑曲目 · 九宫格菜单",
+        trackListLabel: "待播列表",
+        scrollHint: "滚轮 / ↑↓ 切换",
         items: [
           {
             name: "RVC 声音克隆",
@@ -244,7 +245,8 @@ export const translations = {
         prevProject: "Previous project",
         nextProject: "Next project",
         nowPlaying: "NOW PLAYING",
-        trackListLabel: "ALBUM TRACKLIST",
+        trackListLabel: "UP NEXT",
+        scrollHint: "Scroll / ↑↓ to switch",
         items: [
           {
             name: "RVC Sound Clone",
@@ -416,7 +418,8 @@ export const translations = {
         prevProject: "前のプロジェクト",
         nextProject: "次のプロジェクト",
         nowPlaying: "再生中",
-        trackListLabel: "トラックリスト",
+        trackListLabel: "次のトラック",
+        scrollHint: "ホイール / ↑↓ で切替",
         items: [
           {
             name: "RVC ボイスクローン",
@@ -588,7 +591,8 @@ export const translations = {
         prevProject: "上一個專案",
         nextProject: "下一個專案",
         nowPlaying: "正在播放",
-        trackListLabel: "專輯曲目 · 九宮格選單",
+        trackListLabel: "待播清單",
+        scrollHint: "滾輪 / ↑↓ 切換",
         items: [
           {
             name: "RVC 聲音克隆",
