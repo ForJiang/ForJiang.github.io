@@ -76,8 +76,7 @@ function formatTrackNo(index: number): string {
 
 const ROW_STYLES = [
   {
-    button:
-      "opacity-100 scale-100 border-white/60 shadow-[0_0_24px_rgba(255,255,255,0.14)]",
+    button: "opacity-100 border-white/60 bg-white/[0.11]",
     bar: "h-6 bg-white",
     num: "text-white",
     icon: "text-white",
@@ -86,7 +85,7 @@ const ROW_STYLES = [
   },
   {
     button:
-      "opacity-60 hover:opacity-85 focus-visible:opacity-95 scale-[0.985] border-white/15 hover:border-white/35",
+      "opacity-65 hover:opacity-90 focus-visible:opacity-100 border-white/15 bg-black/50 hover:border-white/35",
     bar: "h-4 bg-white/35",
     num: "text-white/60",
     icon: "text-white/70 group-hover:text-white",
@@ -95,7 +94,7 @@ const ROW_STYLES = [
   },
   {
     button:
-      "opacity-30 hover:opacity-70 focus-visible:opacity-95 scale-[0.97] border-white/10 hover:border-white/30",
+      "opacity-35 hover:opacity-75 focus-visible:opacity-100 border-white/10 bg-black/40 hover:border-white/30",
     bar: "h-3 bg-white/20",
     num: "text-white/45",
     icon: "text-white/55 group-hover:text-white/90",
@@ -106,10 +105,9 @@ const ROW_STYLES = [
 
 /**
  * 上下结构「音乐播放器」项目菜单：
- * - 上方：大面积当前选中项目展示面板（旋转黑胶标识、同心唱片纹视觉徽章、
- *   完整介绍、技术栈标签、GitHub / 在线试用真实 <a> 与 10 段可点曲目条）；
- * - 下方：竖向三行渐暗切换菜单（一次仅展示 3 项，第 1 项高亮、第 2/3 项逐级变暗并带底部渐隐遮罩），
- *   在菜单区域支持鼠标滚轮上下切歌、触屏滑切、点击直切以及方向键 / Home / End 键盘导航。
+ * - 上方：大面积当前选中项目展示面板（固定高度骨架 + 原位更新，避免切歌卸载重排与卡顿）；
+ * - 下方：竖向三行渐暗切换菜单（固定 3 个槽位原位更新、不嵌套多层 backdrop-blur，
+ *   支持鼠标滚轮上下切歌、触屏滑切、点击直切以及方向键 / Home / End 键盘导航）。
  */
 export default function ProjectAlbumMenu({
   items,
@@ -121,8 +119,6 @@ export default function ProjectAlbumMenu({
   scrollHint,
 }: ProjectAlbumMenuProps) {
   const [active, setActive] = useState(0);
-  const [dir, setDir] = useState<1 | -1>(1);
-  const [switchSeq, setSwitchSeq] = useState(0);
 
   const menuRef = useRef<HTMLDivElement>(null);
   const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -136,11 +132,9 @@ export default function ProjectAlbumMenu({
   const stepTrack = (delta: 1 | -1, moveFocus = false) => {
     const len = itemsLenRef.current;
     if (len === 0) return;
-    setDir(delta);
-    setSwitchSeq((s) => s + 1);
     setActive((prev) => (((prev + delta) % len) + len) % len);
     if (moveFocus) {
-      requestAnimationFrame(() => rowRefs.current[0]?.focus());
+      rowRefs.current[0]?.focus();
     }
   };
 
@@ -161,7 +155,7 @@ export default function ProjectAlbumMenu({
       window.clearTimeout(wheelResetTimerRef.current);
       wheelResetTimerRef.current = window.setTimeout(() => {
         wheelAccRef.current = 0;
-      }, 220);
+      }, 200);
 
       if (
         wheelAccRef.current !== 0 &&
@@ -172,9 +166,9 @@ export default function ProjectAlbumMenu({
 
       wheelAccRef.current += rawDy;
 
-      if (Math.abs(wheelAccRef.current) >= 40) {
+      if (Math.abs(wheelAccRef.current) >= 36) {
         const now = performance.now();
-        if (now - lastSwitchAtRef.current >= 160) {
+        if (now - lastSwitchAtRef.current >= 90) {
           lastSwitchAtRef.current = now;
           const delta: 1 | -1 = wheelAccRef.current > 0 ? 1 : -1;
           wheelAccRef.current = 0;
@@ -200,14 +194,12 @@ export default function ProjectAlbumMenu({
   const ActiveIcon = getTrackIcon(current.repo);
   const visibleCount = Math.min(3, items.length);
 
-  const selectTrack = (targetIdx: number, direction: 1 | -1, moveFocus = false) => {
+  const selectTrack = (targetIdx: number, moveFocus = false) => {
     const normalized = ((targetIdx % items.length) + items.length) % items.length;
     if (normalized === safeIndex) return;
-    setDir(direction);
-    setSwitchSeq((s) => s + 1);
     setActive(normalized);
     if (moveFocus) {
-      requestAnimationFrame(() => rowRefs.current[0]?.focus());
+      rowRefs.current[0]?.focus();
     }
   };
 
@@ -225,11 +217,11 @@ export default function ProjectAlbumMenu({
         break;
       case "Home":
         e.preventDefault();
-        selectTrack(0, -1, true);
+        selectTrack(0, true);
         break;
       case "End":
         e.preventDefault();
-        selectTrack(items.length - 1, 1, true);
+        selectTrack(items.length - 1, true);
         break;
       default:
         break;
@@ -254,10 +246,10 @@ export default function ProjectAlbumMenu({
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
-      {/* 上方：被选中的项目大面积主展示面板 */}
+      {/* 上方：被选中的项目大面积主展示面板（保持节点常驻原位更新，不重挂载） */}
       <Card
         className={cn(
-          "group relative flex flex-col overflow-hidden [contain:content]",
+          "group album-card-static relative flex flex-col overflow-hidden [contain:content]",
           GLASS_CARD,
         )}
         onPointerMove={trackSpotlight}
@@ -303,10 +295,7 @@ export default function ProjectAlbumMenu({
         </div>
 
         {/* 主展示区内容 */}
-        <div
-          key={current.repo}
-          className="album-stage-enter relative z-10 flex flex-col gap-6 p-6 sm:p-8"
-        >
+        <div className="relative z-10 flex flex-col gap-6 p-6 sm:p-8">
           <div className="flex flex-col md:flex-row gap-6 md:items-center">
             {/* 左侧唱片封套视觉徽章 */}
             <div
@@ -336,35 +325,40 @@ export default function ProjectAlbumMenu({
               </div>
             </div>
 
-            {/* 右侧项目详情与操作入口 */}
-            <div className="flex flex-1 flex-col gap-4" aria-live="polite">
-              <h3
-                className={cn(
-                  "text-2xl sm:text-3xl font-bold tracking-tight text-white",
-                  TEXT_SHADOW,
-                )}
-              >
-                {current.name}
-              </h3>
-              <p className={cn("text-sm sm:text-base text-white/80", BODY_SHADOW)}>
-                {current.desc}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {current.tags.map((tag) => (
-                  <Badge key={tag} className={GLASS_TAG}>
-                    {tag}
-                  </Badge>
-                ))}
+            {/* 右侧项目详情与操作入口：min-h 稳住主卡高度，防止切歌时下方菜单上下抖动 */}
+            <div className="flex flex-1 flex-col justify-between gap-4 md:min-h-[14rem]" aria-live="polite">
+              <div className="space-y-3">
+                <h3
+                  className={cn(
+                    "text-2xl sm:text-3xl font-bold tracking-tight text-white",
+                    TEXT_SHADOW,
+                  )}
+                >
+                  {current.name}
+                </h3>
+                <p className={cn("text-sm sm:text-base text-white/80", BODY_SHADOW)}>
+                  {current.desc}
+                </p>
               </div>
-              <div className="flex flex-wrap gap-3 pt-1">
-                <OriginButton tone="glass" href={current.repo} className="h-9 px-3.5 text-xs">
-                  <Github className="h-4 w-4" />
-                  <span>GitHub</span>
-                </OriginButton>
-                <OriginButton tone="glass" href={current.demo} className="h-9 px-3.5 text-xs">
-                  <ExternalLink className="h-4 w-4" />
-                  <span>{demoCta}</span>
-                </OriginButton>
+
+              <div className="space-y-4">
+                <div className="flex flex-wrap gap-2">
+                  {current.tags.map((tag) => (
+                    <Badge key={tag} className={GLASS_TAG}>
+                      {tag}
+                    </Badge>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <OriginButton tone="glass" href={current.repo} className="h-9 px-3.5 text-xs">
+                    <Github className="h-4 w-4" />
+                    <span>GitHub</span>
+                  </OriginButton>
+                  <OriginButton tone="glass" href={current.demo} className="h-9 px-3.5 text-xs">
+                    <ExternalLink className="h-4 w-4" />
+                    <span>{demoCta}</span>
+                  </OriginButton>
+                </div>
               </div>
             </div>
           </div>
@@ -377,13 +371,13 @@ export default function ProjectAlbumMenu({
                 <button
                   key={item.repo}
                   type="button"
-                  onClick={() => selectTrack(idx, idx >= safeIndex ? 1 : -1)}
+                  onClick={() => selectTrack(idx)}
                   aria-label={`${formatTrackNo(idx)} ${item.name}`}
                   aria-current={isCurrent ? "true" : undefined}
                   className={cn(
-                    "h-1.5 flex-1 rounded-full transition-all duration-300",
+                    "h-1.5 flex-1 rounded-full transition-[background-color] duration-150",
                     isCurrent
-                      ? "bg-white shadow-[0_0_10px_rgba(255,255,255,0.65)]"
+                      ? "bg-white"
                       : "bg-white/20 hover:bg-white/45",
                   )}
                 />
@@ -393,7 +387,7 @@ export default function ProjectAlbumMenu({
         </div>
       </Card>
 
-      {/* 下方：竖向三行渐暗滚轮切歌菜单 */}
+      {/* 下方：竖向三行渐暗滚轮切歌菜单（3 个常驻槽位原位更新，避免 mask 下重分配 backdrop-blur 层） */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-3 px-1">
           <span className="text-xs font-medium tracking-widest uppercase text-white/60">
@@ -411,13 +405,7 @@ export default function ProjectAlbumMenu({
           onTouchEnd={handleTouchEnd}
           className="relative select-none [touch-action:none]"
         >
-          <div
-            key={`${safeIndex}-${switchSeq}`}
-            className={cn(
-              "flex flex-col gap-2.5 playlist-fade-mask",
-              switchSeq > 0 && (dir > 0 ? "playlist-shift-up" : "playlist-shift-down"),
-            )}
-          >
+          <div className="flex flex-col gap-2.5 playlist-fade-mask">
             {Array.from({ length: visibleCount }, (_, offset) => {
               const idx = (safeIndex + offset) % items.length;
               const item = items[idx];
@@ -427,41 +415,24 @@ export default function ProjectAlbumMenu({
 
               return (
                 <button
-                  key={item.repo}
+                  key={offset}
                   ref={(el) => {
                     rowRefs.current[offset] = el;
                   }}
                   type="button"
-                  onClick={() => selectTrack(idx, 1)}
+                  onClick={() => selectTrack(idx)}
                   onKeyDown={handleRowKeyDown}
-                  onPointerMove={trackSpotlight}
                   aria-pressed={isActive}
                   aria-current={isActive ? "true" : undefined}
                   className={cn(
-                    "group relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-2xl border px-4 py-3.5 text-left transition-all duration-300 [contain:content] glass-soft backdrop-blur-sm bg-black/40",
+                    "group relative flex w-full items-center justify-between gap-4 rounded-2xl border px-4 py-3.5 text-left transition-[opacity,border-color,background-color] duration-150",
                     tone.button,
                   )}
                 >
-                  {/* 独立高亮层：防止 Safari/WebKit 降级规则覆盖第 1 项高亮态 */}
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "pointer-events-none absolute inset-0 z-0 bg-white/[0.11] transition-opacity duration-300",
-                      isActive ? "opacity-100" : "opacity-0",
-                    )}
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="spotlight pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                  />
-
-                  <div className="relative z-10 flex items-center gap-3.5 min-w-0">
+                  <div className="flex items-center gap-3.5 min-w-0">
                     <span
                       aria-hidden="true"
-                      className={cn(
-                        "w-1 shrink-0 rounded-full transition-all duration-300",
-                        tone.bar,
-                      )}
+                      className={cn("w-1 shrink-0 rounded-full", tone.bar)}
                     />
                     <span className={cn("font-mono text-xs shrink-0", tone.num)}>
                       {formatTrackNo(idx)}
@@ -475,7 +446,7 @@ export default function ProjectAlbumMenu({
                     </span>
                   </div>
 
-                  <div className="relative z-10 flex items-center gap-3 shrink-0">
+                  <div className="flex items-center gap-3 shrink-0">
                     <span className={cn("hidden sm:inline font-mono text-xs", tone.tag)}>
                       {item.tags[0]}
                     </span>

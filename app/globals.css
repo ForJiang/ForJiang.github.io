@@ -488,21 +488,11 @@ html.webkit .glass-soft {
 
 /*
  * 专辑切歌与竖向三行渐暗菜单动效（components/ui/project-album-menu.tsx）：
- * 切歌舞台微缩放淡入、黑胶盘旋转、三柱均衡器，以及列表渐暗遮罩与方向切换动画。
+ * 主卡片禁用 hover 6px 上浮避免切歌与光标移动时整卡跳动，同时保留 html.webkit 降级；
+ * 黑胶盘旋转、三柱均衡器与列表渐隐遮罩均走轻量合成路径。
  */
-@keyframes album-stage-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px) scale(0.99);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.album-stage-enter {
-  animation: album-stage-in 0.28s cubic-bezier(0.215, 0.61, 0.355, 1) both;
+.album-card-static:hover {
+  transform: none;
 }
 
 .playlist-fade-mask {
@@ -518,36 +508,6 @@ html.webkit .glass-soft {
     #000 56%,
     rgba(0, 0, 0, 0.22) 100%
   );
-}
-
-@keyframes playlist-shift-up {
-  from {
-    opacity: 0.55;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes playlist-shift-down {
-  from {
-    opacity: 0.55;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.playlist-shift-up {
-  animation: playlist-shift-up 0.24s cubic-bezier(0.215, 0.61, 0.355, 1) both;
-}
-
-.playlist-shift-down {
-  animation: playlist-shift-down 0.24s cubic-bezier(0.215, 0.61, 0.355, 1) both;
 }
 
 @keyframes album-spin {
@@ -596,9 +556,6 @@ html.webkit .glass-soft {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .album-stage-enter,
-  .playlist-shift-up,
-  .playlist-shift-down,
   .album-disc-spin,
   .album-eq > span {
     animation: none;
