@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-22",
+  "_format": {
+    "说明": "videos 数组每项代表一个教程视频。页面按「更多 → 通用设置 → 默认跳转视频网站」只展示 links 里的其中一个链接：channels = 视频号，xiaohongshu = 小红书。若当前默认网站没有该视频的链接，会自动回退用另一个；两个都没有则显示「暂无链接」。",
+    "字段": {
+      "id": "可选，视频唯一标识",
+      "title": "可选，作为加粗标题显示",
+      "description": "必填，文字介绍；点击这段文字跳转到视频",
+      "links.channels": "视频号链接（http/https）",
+      "links.xiaohongshu": "小红书链接（http/https）"
+    }
+  },
+  "videos": []
+}

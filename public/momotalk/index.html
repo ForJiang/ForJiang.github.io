@@ -1,0 +1,4131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<script>(function(){var S={'zh-CN':1,'zh-TW':1,en:1,ja:1},loc='';try{loc=localStorage.getItem('mmt_locale')||'';}catch(e){}if(!S[loc]){var l=String(navigator.language||'zh-CN').replace('_','-').toLowerCase();if(l.indexOf('zh-tw')===0||l.indexOf('zh-hk')===0||l.indexOf('zh-mo')===0||l.indexOf('hant')>=0)loc='zh-TW';else if(l.indexOf('zh')===0)loc='zh-CN';else if(l.indexOf('ja')===0)loc='ja';else if(l.indexOf('en')===0)loc='en';else loc='zh-CN';}window.__MMT_WEB=true;window.__MMT_LOCALE=loc;window.__MMT_FJ={name:'ForJiang',avatar:'./__fj/avatar.jpg',url:'https://forjiang.github.io',version:'ForJiang · v1.30.0 Web',contact:{email:'jianghaoda.1@outlook.com',site:'https://forjiang.github.io',bilibili:'https://b23.tv/edD6tm9'},contributors:[{id:'shiroya',name:'星野白夜',avatar:'./__fj/shiroya-avatar.jpg',contact:{site:'https://hoshinoshiroya.uk',github:'https://github.com/hoshinohatsuka',wechatQr:'./__fj/shiroya-wechat.jpg'}}]};})();</script><script src="./web/web-bridge.js"></script><script src="./ext/mmt-locale.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" id="favicon" type="image/png" href="./resources/MomoTalk_favicon.png">
+<link rel="shortcut icon" id="favicon-shortcut" type="image/png" href="./resources/MomoTalk_favicon.png">
+<link rel="apple-touch-icon" id="apple-touch-icon">
+<meta name="theme-color" content="#f08a9c">
+<title>MomoTalk - 自定义聊天</title>
+<link rel="stylesheet" href="./resources/momotalk.css">
+</head>
+<body>
+
+<div class="app-container">
+
+    <div id="list-page">
+        <div class="header">
+            <div class="header-logo">
+                <a href="./index.html"> <img id="app-icon" class="logo-img" alt="" referrerpolicy="no-referrer" style="display:none;"> </a>
+                <span id="app-name"></span>
+            </div>
+            <div class="header-tools">
+                <button class="tool-btn" id="btn-import" onclick="document.getElementById('file-import').click()"></button>
+                <button class="tool-btn" id="btn-export" onclick="exportData()"></button>
+            </div>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" class="search-input" id="search-input" placeholder="" oninput="onSearch()">
+        </div>
+
+        <div class="contact-list" id="contact-list">
+            <div class="loading-tip"><div class="spinner"></div><span id="loading-text"></span></div>
+        </div>
+
+        <input type="file" id="file-import" accept=".json" style="display: none;" onchange="importData(event)">
+    </div>
+
+    <div id="chat-page">
+        <div class="chat-header">
+            <div class="back-btn" onclick="closeChat()">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                </svg>
+            </div>
+            <div class="chat-header-info">
+                <img id="chat-header-avatar" class="chat-header-avatar" alt="avatar" referrerpolicy="no-referrer">
+                <div id="chat-header-name" class="chat-header-name"></div>
+            </div>
+            <div class="chat-header-tools">
+                <button class="chat-tool-btn" id="btn-play" onclick="togglePlayback()" title="播放">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                    <span id="btn-play-text"></span>
+                </button>
+                <button class="chat-tool-btn" id="btn-screenshot" onclick="takeScreenshot()" title="截图">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 4h5.2l1.5 2H20c1.1 0 2 .9 2 2v10c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V8c0-1.1.9-2 2-2h3.9l1.5-2ZM12 8.5A4.2 4.2 0 1 0 12 16.9a4.2 4.2 0 0 0 0-8.4Zm0 1.8a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8Z"/></svg>
+                    <span id="btn-screenshot-text"></span>
+                </button>
+            </div>
+        </div>
+
+        <div class="playback-bar hidden" id="playback-bar">
+            <span class="playback-indicator"></span>
+            <span id="playback-progress"></span>
+            <button class="playback-stop" id="btn-playback-stop" onclick="stopPlayback()"></button>
+        </div>
+
+        <div class="chat-content" id="chat-content"></div>
+
+        <div class="chat-input-area" id="chat-input-area">
+            <div class="input-row">
+                <div class="role-switch sensei" id="role-switch" onclick="toggleRole()">
+                    <span id="role-text"></span>
+                </div>
+                <textarea class="chat-input" id="chat-input" rows="1" onkeydown="handleKeyDown(event)"></textarea>
+                <button class="round-btn" id="btn-more" onclick="toggleMorePanel(event)" title="更多">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"/></svg>
+                </button>
+                <button class="send-btn" id="send-btn" onclick="sendMessage('new')"></button>
+                <button class="append-btn" id="append-btn" onclick="sendMessage('append')"></button>
+            </div>
+            <div class="chat-more-panel" id="more-panel">
+                <div class="more-tiles" id="more-tiles">
+                    <button class="more-tile" data-action="emoji" onclick="onMoreAction('emoji')">
+                        <span class="more-tile-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" class="emoji-tile-svg">
+                                <circle cx="12" cy="12" r="9.2" fill="none" stroke="#4c4c4c" stroke-width="1.9"/>
+                                <ellipse cx="8.7" cy="9.9" rx="1.25" ry="1.45" fill="#4c4c4c"/>
+                                <ellipse cx="15.3" cy="9.9" rx="1.25" ry="1.45" fill="#4c4c4c"/>
+                                <path d="M7.9 13.4h8.2a4.1 4.1 0 0 1-8.2 0Z" fill="none" stroke="#4c4c4c" stroke-width="1.9" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="more-tile-label" id="more-label-emoji"></span>
+                    </button>
+                    <button class="more-tile" data-action="image" onclick="onMoreAction('image')">
+                        <span class="more-tile-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2ZM8.5 11.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5Z"/></svg>
+                        </span>
+                        <span class="more-tile-label" id="more-label-image"></span>
+                    </button>
+                    <button class="more-tile" data-action="reply" onclick="onMoreAction('reply')">
+                        <span class="more-tile-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm-3 12H7v-2h10v2Zm0-4H7V8h10v2Z"/></svg>
+                        </span>
+                        <span class="more-tile-label" id="more-label-reply"></span>
+                    </button>
+                    <button class="more-tile" data-action="story" onclick="onMoreAction('story')">
+                        <span class="more-tile-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.3-9.2C1.2 7.7 3.6 4 7.3 4c2 0 3.6 1.1 4.7 2.6C13.1 5.1 14.7 4 16.7 4c3.7 0 6.1 3.7 4.6 7.8C19.5 16.3 12 21 12 21Z"/></svg>
+                        </span>
+                        <span class="more-tile-label" id="more-label-story"></span>
+                    </button>
+                    <button class="more-tile" data-action="narration1" onclick="onMoreAction('narration1')">
+                        <span class="more-tile-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="2" rx="1"/><rect x="7" y="11" width="10" height="2" rx="1"/><rect x="5" y="16" width="14" height="2" rx="1"/></svg>
+                        </span>
+                        <span class="more-tile-label" id="more-label-narration1"></span>
+                    </button>
+                    <button class="more-tile" data-action="narration2" onclick="onMoreAction('narration2')">
+                        <span class="more-tile-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><rect x="6" y="8.6" width="12" height="1.8" rx=".9" fill="#fff"/><rect x="6" y="13.4" width="8" height="1.8" rx=".9" fill="#fff"/></svg>
+                        </span>
+                        <span class="more-tile-label" id="more-label-narration2"></span>
+                    </button>
+                </div>
+                <div class="emoji-panel" id="emoji-panel">
+                    <div class="emoji-grid" id="emoji-grid"></div>
+                </div>
+            </div>
+        </div>
+        <input type="file" id="file-image" accept="image/*" style="display:none" onchange="onLocalImage(event)">
+    </div>
+
+    <div id="more-page">
+        <div class="more-header">
+            <div class="more-back-btn" id="more-back-btn" onclick="backToMoreMain()">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                </svg>
+            </div>
+            <div class="more-header-title" id="more-header-title"></div>
+        </div>
+        <div class="more-body">
+            <div id="more-main" class="more-panel active">
+                <!-- 开发者卡片（顶端） -->
+                <div class="more-dev-card">
+                    <img class="dev-avatar" id="developer-avatar" alt="" referrerpolicy="no-referrer" style="display:none;">
+                    <div class="dev-info">
+                        <div class="dev-tag" id="dev-tag"></div>
+                        <div class="dev-name" id="developer-name"></div>
+                        <a class="dev-link" id="developer-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;"></a>
+                    </div>
+                </div>
+                <!-- 教程（开发者卡片下一行） -->
+                <div class="more-list">
+                    <div class="more-list-item" onclick="openMoreSection('tutorial')">
+                        <span id="tutorial-entry"></span>
+                        <span class="more-arrow">›</span>
+                    </div>
+                </div>
+                <div class="more-list">
+                    <div class="more-list-item" onclick="openDonate()">
+                        <span id="donate-entry"></span>
+                        <span class="more-arrow">›</span>
+                    </div>
+                    <div class="more-list-item" onclick="openMoreSection('about')">
+                        <span id="about-entry"></span>
+                        <span class="more-arrow">›</span>
+                    </div>
+                    <div class="more-list-item" onclick="openMoreSection('general')">
+                        <span id="general-entry"></span>
+                        <span class="more-arrow">›</span>
+                    </div>
+                    <div class="more-list-item" onclick="openMoreSection('students')">
+                        <span id="students-entry"></span>
+                        <span class="more-arrow">›</span>
+                    </div>
+                </div>
+            </div>
+            <!-- 关于页 -->
+            <div id="more-about" class="more-panel">
+                <div class="about-card">
+                    <div class="about-section-title" id="appinfo-title"></div>
+                    <div class="about-row">
+                        <span class="about-label" id="version-label"></span>
+                        <span class="about-value" id="about-version"></span>
+                    </div>
+                </div>
+                <div class="about-card">
+                    <div class="about-section-title" id="contact-title"></div>
+                    <div class="about-row">
+                        <span class="about-label" id="qq-label"></span>
+                        <span class="about-value" id="contact-qq"></span>
+                    </div>
+                    <a class="about-row about-link" id="contact-wechat" href="#" target="_blank" rel="noopener noreferrer">
+                        <span class="about-label" id="wechat-label"></span>
+                        <span class="about-value" id="wechat-value"></span>
+                    </a>
+                    <a class="about-row about-link" id="contact-email" href="#">
+                        <span class="about-label" id="email-label"></span>
+                        <span class="about-value" id="contact-email-value"></span>
+                    </a>
+                </div>
+                <div class="about-card" id="credits-card">
+                    <div class="about-section-title" id="credits-title"></div>
+                    <div id="credits-list"></div>
+                </div>
+                <div class="privacy-note" id="privacy-note"></div>
+            </div>
+            <div id="more-general" class="more-panel">
+                <div class="about-card">
+                    <div class="about-section-title" id="general-video-title"></div>
+                    <div class="setting-row">
+                        <span class="setting-label" id="general-default-site-label"></span>
+                        <div class="segmented" id="default-site-switch">
+                            <button type="button" class="seg-btn" id="site-btn-channels" onclick="setDefaultVideoSite('channels')"></button>
+                            <button type="button" class="seg-btn" id="site-btn-xiaohongshu" onclick="setDefaultVideoSite('xiaohongshu')"></button>
+                        </div>
+                    </div>
+                    <div class="setting-hint" id="general-default-site-hint"></div>
+                </div>
+                <div class="about-card">
+                    <div class="about-section-title" id="general-backup-title"></div>
+                    <div class="setting-row">
+                        <span class="setting-label" id="auto-backup-label"></span>
+                        <label class="switch">
+                            <input type="checkbox" id="auto-backup-switch" class="switch-input" onchange="setAutoBackup(this.checked)">
+                            <span class="switch-track"></span>
+                        </label>
+                    </div>
+                    <div class="setting-hint" id="auto-backup-hint"></div>
+                </div>
+                <div class="about-card">
+                    <div class="about-section-title" id="general-data-title"></div>
+                    <button type="button" class="danger-text-btn" id="btn-clear-local-data" onclick="clearLocalData()"></button>
+                    <div class="setting-hint" id="clear-local-data-hint"></div>
+                </div>
+            </div>
+            <div id="more-tutorial" class="more-panel">
+                <div class="tutorial-hint" id="tutorial-hint"></div>
+                <div class="more-list" id="tutorial-list"></div>
+                <div id="tutorial-empty" class="empty-tip" style="display:none;"></div>
+            </div>
+            <div id="more-students" class="more-panel">
+                <div class="about-card">
+                    <div class="about-section-title" id="custom-student-title"></div>
+                    <div class="custom-student-form">
+                        <button type="button" class="custom-avatar-picker" id="custom-avatar-picker" onclick="document.getElementById('custom-avatar-file').click()" title="上传头像">
+                            <img id="custom-avatar-preview" alt="" style="display:none">
+                            <span id="custom-avatar-plus">＋</span>
+                        </button>
+                        <div class="custom-student-fields">
+                            <input type="text" class="form-input" id="custom-student-name" maxlength="20" autocomplete="off">
+                            <div class="custom-id-row">
+                                <span class="custom-id-label" id="custom-id-label"></span>
+                                <span class="custom-id-value" id="custom-student-id"></span>
+                            </div>
+                            <button type="button" class="box-action-btn custom-add-btn" id="custom-add-btn" onclick="addCustomStudent()"></button>
+                        </div>
+                    </div>
+                    <input type="file" id="custom-avatar-file" accept="image/*" style="display:none" onchange="onCustomAvatarFile(event)">
+                    <div class="custom-student-list" id="custom-student-list"></div>
+                </div>
+                <div class="about-card">
+                    <div class="about-section-title" id="student-play-title"></div>
+                    <div class="setting-row">
+                        <span class="setting-label" id="anim-time-label"></span>
+                        <span class="setting-value" id="anim-time-value"></span>
+                    </div>
+                    <input type="range" class="setting-range" id="anim-time-range" min="700" max="2000" step="50" value="1000" oninput="setAnimationTime(this.value)">
+                    <div class="setting-row anim-time-input-row">
+                        <span class="setting-label" id="anim-time-input-label"></span>
+                        <div class="anim-time-input-wrap">
+                            <input type="number" class="anim-time-input" id="anim-time-input" min="700" max="2000" step="50" inputmode="numeric" onchange="setAnimationTimeFromInput(this.value)" onkeydown="if(event.key==='Enter'){this.blur();}">
+                            <span class="anim-time-unit">ms</span>
+                        </div>
+                    </div>
+                    <div class="setting-hint" id="anim-time-hint"></div>
+                </div>
+                <div class="about-card">
+                    <div class="about-section-title" id="anim-preview-title"></div>
+                    <div class="typing-preview-row">
+                        <div class="typing-preview" id="anim-preview">
+                            <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+                        </div>
+                    </div>
+                    <div class="setting-hint" id="anim-preview-hint"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" id="nav-messages-btn" onclick="switchToList()">
+            <svg class="nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2Zm0 4-8 5-8-5V6l8 5 8-5v2Z"/>
+            </svg>
+            <span id="nav-messages"></span>
+        </div>
+        <div class="nav-add" onclick="openStudentPicker()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19 13H13V19H11V13H5V11H11V5H13V11H19V13Z"/>
+            </svg>
+        </div>
+        <div class="nav-item" id="nav-more-btn" onclick="switchToMore()">
+            <svg class="nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z"/>
+            </svg>
+            <span id="nav-more"></span>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-title" id="modal-title"></div>
+            <div id="modal-body"></div>
+            <div class="modal-actions" id="modal-actions"></div>
+        </div>
+    </div>
+
+</div>
+
+<script src="./resources/chat_screenshot.js"></script>
+<script>
+const DATAS_URL = './resources/running_datas.json';
+
+let CONFIG = {
+    app: {}, storage: {}, about: {}, contact: {}, donate: {}, texts: {}
+};
+let configLoaded = false;
+
+function deepMerge(target, source) {
+    if (!source || typeof source !== 'object') return target;
+    Object.keys(source).forEach(k => {
+        const sv = source[k];
+        if (sv && typeof sv === 'object' && !Array.isArray(sv)) {
+            if (!target[k] || typeof target[k] !== 'object') target[k] = {};
+            deepMerge(target[k], sv);
+        } else {
+            target[k] = sv;
+        }
+    });
+    return target;
+}
+
+function normalizeConfig() {
+    const a = CONFIG.about || (CONFIG.about = {});
+    if (!a.developerName && a.authorName) a.developerName = a.authorName;
+    if (!a.developerAvatar && a.authorAvatar) a.developerAvatar = a.authorAvatar;
+    if (!a.developerUrl && a.xiaohongshuUrl) a.developerUrl = a.xiaohongshuUrl;
+}
+
+function T(key, vars, fallback) {
+    const t = (CONFIG.texts && CONFIG.texts[key]) || fallback || key;
+    if (vars) {
+        return String(t).replace(/\{(\w+)\}/g, (m, k) =>
+            vars[k] != null ? vars[k] : m);
+    }
+    return t;
+}
+
+let library = [];
+let libraryById = {};
+let libraryReady = false;
+
+let studentsBaseUrl = new URL('./resources/students.json', location.href).href;
+
+let myStudents = [];
+let customStudents = [];
+let pendingCustomAvatar = '';
+let chats = {};
+
+// 教程视频（resources/video.json）与本地设置（默认跳转视频网站等）
+let videos = [];
+let videosLoaded = false;
+let videosLoading = false;
+let videosError = null;
+const VIDEO_SITES = ['channels', 'xiaohongshu'];
+let settings = { defaultVideoSite: 'channels', animationTime: 1000, autoBackup: false };
+
+let currentStudentId = null;
+let currentRole = 'sensei';
+let searchQuery = '';
+let longPressFired = false;
+let pressTimer = null;
+let once_wrong = false;
+
+const reportedImageErrors = new Set();
+
+function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+}
+
+function pickString(v) {
+    if (v == null) return '';
+    if (typeof v === 'string') return v.trim();
+    if (typeof v === 'number') return String(v);
+    if (Array.isArray(v)) {
+        for (let i = 0; i < v.length; i++) {
+            const t = pickString(v[i]);
+            if (t) return t;
+        }
+        return '';
+    }
+    if (typeof v === 'object') {
+        const keys = ['url', 'Url', 'URL', 'src', 'path', 'cn', 'zh', 'zh_cn', 'nm', 'value', 'text'];
+        for (let i = 0; i < keys.length; i++) {
+            if (v[keys[i]] != null) {
+                const t = pickString(v[keys[i]]);
+                if (t) return t;
+            }
+        }
+    }
+    return '';
+}
+
+function normalizeAvatar(url) {
+    let u = pickString(url);
+    if (!u) return '';
+    if (u.startsWith('data:')) return u;
+    u = u.replace(/\\/g, '/');
+    // 学生库里 615/796 个头像指向 static.kivo.fun：该域名的 HTTP 入口返回 404，
+    // HTTPS 证书又与域名不匹配（浏览器会直接拦截），而同一路径在 static.kivo.wiki 上可用。
+    // 这里统一把主机名迁移到可用域名，避免 259 名学生头像全部退化成首字母兜底图。
+    u = u.replace(/^\/\/static\.kivo\.fun\//i, '//static.kivo.wiki/')
+        .replace(/^https?:\/\/static\.kivo\.fun\//i, 'https://static.kivo.wiki/');
+    if (u.startsWith('//')) {
+        return (location.protocol === 'https:' ? 'https:' : 'http:') + u;
+    }
+    if (location.protocol === 'https:' && /^http:\/\//i.test(u)) {
+        u = 'https://' + u.slice(7);
+    }
+    return u;
+}
+
+// 学生库里有 3 条 introduction 带 HTML（<br>、<span class="md-hover-text">），
+// 直接 escapeHtml 会把标签原样显示成文字，这里先转成纯文本。
+function stripHtml(s) {
+    return String(s == null ? '' : s)
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/p\s*>/gi, '\n')
+        .replace(/<[^>]*>/g, '')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/&amp;/gi, '&');
+}
+
+function pickAvatarUrl() {
+    for (let i = 0; i < arguments.length; i++) {
+        const u = normalizeAvatar(arguments[i]);
+        if (u) return u;
+    }
+    return '';
+}
+
+// students.json 的 gallery 里保存了学生的「立绘差分 / 表情差分」等图片，按标题分组
+function normalizeGallery(rawGallery) {
+    if (!Array.isArray(rawGallery)) return [];
+    const all = [];
+    const preferred = [];
+    rawGallery.forEach(entry => {
+        if (!entry || typeof entry !== 'object') return;
+        const title = pickString(entry.title) || T('diffUntitled', null, '立绘差分');
+        const images = [];
+        const seen = new Set();
+        (Array.isArray(entry.images) ? entry.images : []).forEach(u => {
+            const src = normalizeAvatar(u);
+            if (src && !seen.has(src)) {
+                seen.add(src);
+                images.push(src);
+            }
+        });
+        if (!images.length) return;
+        const item = { title: title, images: images };
+        all.push(item);
+        // 「表情差分」优先取标题里带“差分/表情”的图集；没有这类图集时回退到全部图集
+        if (/差分|表情/.test(title)) preferred.push(item);
+    });
+    return preferred.length ? preferred : all;
+}
+
+function pickDescription(raw) {
+    if (!raw || typeof raw !== 'object') return '';
+    const keys = [
+        'introduction', 'Introduction',
+        'description', 'Description',
+        'profile', 'Profile',
+        'intro', 'Intro',
+        'desc', 'Desc',
+        'bio', 'Bio'
+    ];
+    for (let i = 0; i < keys.length; i++) {
+        if (raw[keys[i]] != null) {
+            const t = pickString(raw[keys[i]]);
+            if (t) return stripHtml(t);
+        }
+    }
+    return '';
+}
+
+const _fallbackCache = new Map();
+function fallbackAvatar(name) {
+    const key = String(name || '?');
+    if (_fallbackCache.has(key)) return _fallbackCache.get(key);
+    const ch = key.charAt(0) || '?';
+    const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">` +
+        `<rect width="64" height="64" fill="#e8e8e8"/>` +
+        `<text x="32" y="41" text-anchor="middle" font-size="28" font-family="sans-serif" fill="#999">${escapeHtml(ch)}</text>` +
+        `</svg>`;
+    const uri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    _fallbackCache.set(key, uri);
+    return uri;
+}
+
+function brokenImage() {
+    const txt = escapeHtml(T('imageLoadFail', null, '图片加载失败'));
+    const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120">` +
+        `<rect width="200" height="120" fill="#f5f5f5"/>` +
+        `<text x="100" y="65" text-anchor="middle" font-size="13" font-family="sans-serif" fill="#bbb">${txt}</text>` +
+        `</svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+document.addEventListener('error', function (e) {
+    const img = e.target;
+    if (!img || img.tagName !== 'IMG') return;
+
+    const curSrc = img.getAttribute('src') || '';
+    if (!curSrc || curSrc.startsWith('data:')) return;
+
+    const fallback = img.dataset.fallback;
+    if (fallback && curSrc === fallback) return;
+
+    let retries = parseInt(img.dataset.retries || '0', 10);
+
+    if (retries === 0) {
+        img.dataset.retries = '1';
+        let newSrc = curSrc;
+
+        newSrc = newSrc.replace(/\/resources\/resources\//gi, '/resources/');
+
+        if (!/^(http|\/\/|data:|blob:)/i.test(newSrc)) {
+            if (!newSrc.includes('/resources/') && !newSrc.includes('resources/')) {
+                try {
+                    newSrc = new URL(newSrc, studentsBaseUrl).href;
+                } catch (err) {}
+            }
+        }
+
+        if (newSrc !== curSrc) {
+            img.setAttribute('src', newSrc);
+            return;
+        }
+
+        const curPolicy = img.getAttribute('referrerpolicy');
+        const newPolicy = curPolicy === 'no-referrer' ? 'no-referrer-when-downgrade' : 'unsafe-url';
+        img.setAttribute('referrerpolicy', newPolicy);
+
+        img.removeAttribute('src');
+        setTimeout(() => { img.setAttribute('src', curSrc); }, 10);
+        return;
+    }
+
+    if (retries >= 1 && fallback) {
+        img.removeAttribute('data-fallback');
+        img.setAttribute('src', fallback);
+
+        if (!reportedImageErrors.has(curSrc) && !once_wrong) {
+            once_wrong = true;
+            reportedImageErrors.add(curSrc);
+
+            showModal(T('imgErrorTitle', null, '图片加载失败'), `
+                <div style="font-size:14px;color:#d85c76;margin-bottom:12px;font-weight:bold;word-break:break-all;">
+                    ${escapeHtml(T('imgErrorRes', null, '错误资源：'))}${escapeHtml(curSrc)}
+                </div>
+                <div style="font-size:13px;color:#666;line-height:1.6;text-align:left;">
+                    ${escapeHtml(T('imgErrorReasons', null, '可能的原因：服务器文件不存在、路径配置错误、跨域限制或图片损坏。'))}
+                </div>
+            `, [
+                { text: T('imgErrorOk', null, '知道了'), class: 'confirm', onClick: closeModal }
+            ]);
+        }
+    }
+}, true);
+
+function isImageUrl(text) {
+    if (!text) return false;
+    let t = text.trim();
+    if (t.startsWith('data:image/')) return true;
+    // students.json 里的头像大量使用协议相对 URL（//host/path.png），
+    // 这里与 normalizeAvatar 保持一致：先补全协议再判断，否则粘贴这类链接会被当成纯文本。
+    if (t.startsWith('//')) t = 'https:' + t;
+    if (!/^https?:\/\//i.test(t)) return false;
+    return /\.(jpe?g|gif|png|webp|svg|bmp|ico)(\?.*)?(#.*)?$/i.test(t);
+}
+
+function now() { return Date.now(); }
+
+function buildDisplayName(familyCn, givenCn) {
+    if (familyCn && givenCn) return familyCn + ' ' + givenCn;
+    return familyCn || givenCn || '';
+}
+
+async function loadConfig() {
+    try {
+        const res = await fetch(DATAS_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data || typeof data !== 'object') throw new Error('running_datas.json 格式错误');
+        deepMerge(CONFIG, data);
+        configLoaded = true;
+    } catch (e) {
+        console.error('running_datas.json 加载失败：', e);
+    }
+    normalizeConfig();
+    applyConfig();
+}
+
+function applyFavicons() {
+    const fav = CONFIG.app.favicon;
+    const touch = CONFIG.app.appleTouchIcon || fav;
+
+    const a = document.getElementById('favicon');
+    if (a && fav) a.href = fav;
+    const b = document.getElementById('favicon-shortcut');
+    if (b && fav) b.href = fav;
+    const c = document.getElementById('apple-touch-icon');
+    if (c && touch) c.href = touch;
+}
+
+function applyConfig() {
+    const appName = document.getElementById('app-name');
+    if (appName && CONFIG.app.name) appName.textContent = CONFIG.app.name;
+    if (CONFIG.app.name) document.title = CONFIG.app.name + ' - ' + T('docTitleSuffix', null, '自定义聊天');
+
+    const icon = document.getElementById('app-icon');
+    if (icon) {
+        if (CONFIG.app.icon) {
+            icon.src = CONFIG.app.icon;
+            icon.style.display = '';
+        } else {
+            icon.style.display = 'none';
+        }
+    }
+
+    applyFavicons();
+    fillStaticTexts();
+    updateRoleUI();
+    fillDeveloperInfo();
+    fillAboutInfo();
+}
+
+function fillStaticTexts() {
+    const set = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+    };
+
+    set('btn-import', T('importBtn', null, '导入'));
+    set('btn-export', T('exportBtn', null, '导出'));
+    set('nav-messages', T('navMessages', null, '消息'));
+    set('nav-more', T('navMore', null, '更多'));
+    set('more-header-title', T('moreTitle', null, '更多'));
+    set('loading-text', T('loadingLibrary', null, '正在读取学生资料…'));
+    set('dev-tag', T('developerTag', null, '开发者'));
+    set('donate-entry', T('donateEntry', null, '赞赏 · Buy me a coffee'));
+    set('about-entry', T('aboutTitle', null, '关于'));
+    set('general-entry', T('generalTitle', null, '通用设置'));
+    set('students-entry', T('studentsTitle', null, '学生设置'));
+    set('appinfo-title', T('appInfoTitle', null, '应用信息'));
+    set('version-label', T('versionLabel', null, '版本'));
+    set('contact-title', T('contactTitle', null, '联系我们'));
+    set('qq-label', T('qqLabel', null, 'QQ 交流群'));
+    set('wechat-label', T('wechatLabel', null, '企业微信'));
+    set('email-label', T('emailLabel', null, '邮箱'));
+    set('wechat-value', T('wechatTap', null, '点击访问 ›'));
+    set('tutorial-entry', T('tutorialEntry', null, '教程'));
+    set('tutorial-hint', T('tutorialSubtitle', null, '点击文字介绍跳转视频'));
+    set('general-video-title', T('generalVideoTitle', null, '视频设置'));
+    set('general-default-site-label', T('generalDefaultSiteLabel', null, '默认跳转视频网站'));
+    set('general-default-site-hint', T('generalDefaultSiteHint', null, '点击教程里的文字介绍时优先打开该网站；若该视频没有这个网站的链接，会自动改用另一个。'));
+    set('general-backup-title', T('generalBackupTitle', null, '数据与备份'));
+    set('auto-backup-label', T('autoBackupLabel', null, '自动备份'));
+    set('auto-backup-hint', T('autoBackupHint', null, '开启后，每次退出聊天页面会自动下载聊天内容（JSON）。默认关闭。'));
+    set('general-data-title', T('generalDataTitle', null, '本地数据'));
+    set('btn-clear-local-data', T('clearLocalData', null, '删除本地数据'));
+    set('clear-local-data-hint', T('clearLocalDataHint', null, '删除后无法恢复，建议先在右上角导出备份。'));
+    set('student-play-title', T('studentPlayTitle', null, '播放设置'));
+    set('anim-time-label', T('animTimeLabel', null, '打字动画时间'));
+    set('anim-time-input-label', T('animTimeInputLabel', null, '键盘输入'));
+    set('anim-time-hint', T('animTimeHint', null, '播放时，学生发送信息前会显示三个点的打字动画，时长即这里的动画时间（700ms~2000ms）。'));
+    set('anim-preview-title', T('animPreviewTitle', null, '动画预览'));
+    set('anim-preview-hint', T('animPreviewHint', null, '预览：三个点轮流变小。'));
+    set('custom-student-title', T('customStudentTitle', null, '添加自定义学生'));
+    set('custom-id-label', T('customStudentIdLabel', null, '唯一编号：'));
+    set('custom-add-btn', T('customStudentAddBtn', null, '＋ 添加学生'));
+    const cname = document.getElementById('custom-student-name');
+    if (cname) cname.placeholder = T('customStudentNamePlaceholder', null, '学生姓名');
+    renderCustomStudentsUI();
+    updateGeneralUI();
+    updateSettingsUI();
+
+    const si = document.getElementById('search-input');
+    if (si) si.placeholder = T('searchPlaceholder', null, '搜索已添加的学生或形态...');
+    const ci = document.getElementById('chat-input');
+    if (ci) ci.placeholder = T('chatPlaceholder', null, '输入消息或图片链接...');
+    const sb = document.getElementById('send-btn');
+    if (sb) sb.textContent = T('sendBtn', null, '发送');
+    const ab = document.getElementById('append-btn');
+    if (ab) ab.textContent = T('appendBtn', null, '追加');
+    const pt = document.getElementById('btn-play-text');
+    if (pt) pt.textContent = T('playBtn', null, '播放');
+    const st = document.getElementById('btn-screenshot-text');
+    if (st) st.textContent = T('screenshotBtn', null, '截图');
+    const ps = document.getElementById('btn-playback-stop');
+    if (ps) ps.textContent = T('playbackStop', null, '停止');
+    set('more-label-emoji', T('moreEmoji', null, '社团表情'));
+    set('more-label-image', T('moreImage', null, '本地图片'));
+    set('more-label-reply', T('moreReply', null, '回复框'));
+    set('more-label-story', T('moreStory', null, '好感故事'));
+    set('more-label-narration1', T('moreNarration1', null, '旁白1'));
+    set('more-label-narration2', T('moreNarration2', null, '旁白2'));
+    const moreBtn = document.getElementById('btn-more');
+    if (moreBtn) moreBtn.title = T('morePanelTitle', null, '更多');
+}
+
+function fillDeveloperInfo() {
+    const a = CONFIG.about || {};
+    const name = a.developerName || '';
+    const avatar = a.developerAvatar || '';
+    const url = a.developerUrl || '';
+
+    const avatarEl = document.getElementById('developer-avatar');
+    if (avatarEl) {
+        if (avatar) {
+            avatarEl.dataset.fallback = fallbackAvatar(name || '?');
+            avatarEl.removeAttribute('data-retries');
+            avatarEl.src = avatar;
+            avatarEl.style.display = '';
+        } else {
+            avatarEl.style.display = 'none';
+        }
+        avatarEl.onclick = () => {
+            if (url) window.open(url, '_blank', 'noopener,noreferrer');
+        };
+    }
+
+    const nameEl = document.getElementById('developer-name');
+    if (nameEl) nameEl.textContent = name;
+
+    const linkEl = document.getElementById('developer-link');
+    if (linkEl) {
+        if (url) {
+            linkEl.href = url;
+            linkEl.textContent = T('developerLink', null, '开发者主页');
+            linkEl.style.display = '';
+        } else {
+            linkEl.style.display = 'none';
+        }
+    }
+}
+
+function fillAboutInfo() {
+    const a = CONFIG.about || {};
+    const ver = a.version || '';
+    const verLabel = a.versionLabel || '';
+    const verEl = document.getElementById('about-version');
+    if (verEl) verEl.textContent = ver + verLabel;
+
+    const c = CONFIG.contact || {};
+
+    const qq = document.getElementById('contact-qq');
+    if (qq) qq.textContent = c.qqGroup || '—';
+
+    const wechat = document.getElementById('contact-wechat');
+    if (wechat) {
+        if (c.wechatUrl) {
+            wechat.href = c.wechatUrl;
+            wechat.style.display = '';
+        } else {
+            wechat.style.display = 'none';
+        }
+    }
+
+    const email = document.getElementById('contact-email');
+    if (email) {
+        const mail = c.email || '';
+        email.href = mail ? 'mailto:' + mail : '#';
+        const val = document.getElementById('contact-email-value');
+        if (val) val.textContent = mail || '—';
+        if (!mail) email.style.display = 'none';
+    }
+
+    // 致谢 & 开发团队（内容来自 running_datas.json 的 about.credits 数组）
+    const creditsTitle = document.getElementById('credits-title');
+    if (creditsTitle) creditsTitle.textContent = T('creditsTitle', null, '致谢 & 开发团队');
+    const creditsHtml = renderCredits(a.credits);
+    const creditsCard = document.getElementById('credits-card');
+    if (creditsCard) creditsCard.style.display = creditsHtml ? '' : 'none';
+    const creditsList = document.getElementById('credits-list');
+    if (creditsList) creditsList.innerHTML = creditsHtml;
+
+    // 关于页底部隐私说明（小字）
+    const note = document.getElementById('privacy-note');
+    if (note) note.textContent = T('privacyNote', null, '本站所有数据不收集、不上传，保存在本地，请做好备份或开启自动备份，避免遗失');
+}
+
+function renderCredits(credits) {
+    if (!Array.isArray(credits) || !credits.length) return '';
+    return credits.map(member => {
+        if (!member || typeof member !== 'object') return '';
+        const name = pickString(member.name || member.developerName);
+        if (!name) return '';
+        const role = pickString(member.role || member.job || member.contribution);
+        const avatar = normalizeAvatar(member.avatar || member.avatarUrl) || fallbackAvatar(name);
+        const url = safeUrl(member.url || member.link);
+        const inner = `
+            <img class="credit-avatar" src="${escapeHtml(avatar)}"
+                 data-fallback="${escapeHtml(fallbackAvatar(name))}"
+                 referrerpolicy="no-referrer" alt="">
+            <div class="credit-info">
+                <div class="credit-name">${escapeHtml(name)}</div>
+                ${role ? `<div class="credit-role">${escapeHtml(role)}</div>` : ''}
+            </div>
+            ${url ? '<span class="more-arrow">›</span>' : ''}`;
+        if (!url) return `<div class="credit-item">${inner}</div>`;
+        return `<a class="credit-item" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
+    }).join('');
+}
+
+function openDonate() {
+    const d = CONFIG.donate || {};
+    const img = d.image || '';
+    const title = d.title || T('donateEntry', null, '赞赏');
+    const hint = d.hint || '';
+
+    const actions = [
+        { text: T('closeBtn', null, '关闭'), class: 'confirm', onClick: closeModal }
+    ];
+
+    if (!img) {
+        showModal(title, `<div class="donate-hint">${escapeHtml(T('donateNoImage', null, '未配置赞赏图片'))}</div>`, actions);
+        return;
+    }
+
+    const html = `
+        <div class="donate-box">
+            <img class="donate-img" src="${escapeHtml(img)}"
+                 data-fallback="${escapeHtml(brokenImage())}"
+                 referrerpolicy="no-referrer" alt="coffee">
+            ${hint ? `<div class="donate-hint">${escapeHtml(hint)}</div>` : ''}
+        </div>`;
+
+    showModal(title, html, actions);
+}
+
+/* ================= 本地设置（默认跳转视频网站等） ================= */
+function settingsKey() { return (CONFIG.storage && CONFIG.storage.settingsKey) || 'momotalk_settings_v1'; }
+
+function normalizeVideoSite(v) {
+    return VIDEO_SITES.indexOf(v) >= 0 ? v : 'channels';
+}
+
+function defaultVideoSite() {
+    const d = CONFIG.tutorial && CONFIG.tutorial.defaultSite;
+    return VIDEO_SITES.indexOf(d) >= 0 ? d : 'channels';
+}
+
+function clampAnimationTime(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return 1000;
+    return Math.max(700, Math.min(2000, Math.round(n / 50) * 50));
+}
+
+function loadSettings() {
+    settings = {
+        defaultVideoSite: defaultVideoSite(),
+        animationTime: 1000,
+        autoBackup: false
+    };
+    try {
+        const raw = localStorage.getItem(settingsKey());
+        if (!raw) return;
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj === 'object') {
+            if (obj.defaultVideoSite) settings.defaultVideoSite = normalizeVideoSite(obj.defaultVideoSite);
+            if (obj.animationTime != null) settings.animationTime = clampAnimationTime(obj.animationTime);
+            settings.autoBackup = !!obj.autoBackup;
+        }
+    } catch (e) { console.error('读取设置失败：', e); }
+}
+
+function saveSettings() {
+    try {
+        localStorage.setItem(settingsKey(), JSON.stringify(settings));
+        return true;
+    } catch (e) {
+        console.error('保存设置失败：', e);
+        return false;
+    }
+}
+
+function updateSettingsUI() {
+    const range = document.getElementById('anim-time-range');
+    const val = document.getElementById('anim-time-value');
+    const num = document.getElementById('anim-time-input');
+    if (range) range.value = String(settings.animationTime);
+    if (val) val.textContent = settings.animationTime + 'ms';
+    if (num) num.value = String(settings.animationTime);
+
+    const preview = document.getElementById('anim-preview');
+    if (preview) preview.style.setProperty('--typing-dur', settings.animationTime + 'ms');
+
+    const sw = document.getElementById('auto-backup-switch');
+    if (sw) sw.checked = !!settings.autoBackup;
+}
+
+function setAnimationTime(v) {
+    settings.animationTime = clampAnimationTime(v);
+    saveSettings();
+    updateSettingsUI();
+}
+
+// 学生设置里允许直接用键盘输入动画速度（失焦/回车时生效并夹到 700~2000）
+function setAnimationTimeFromInput(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n) || n <= 0) {
+        updateSettingsUI();
+        return;
+    }
+    setAnimationTime(n);
+}
+
+function setAutoBackup(on) {
+    const prev = settings.autoBackup;
+    settings.autoBackup = !!on;
+    if (!saveSettings()) {
+        settings.autoBackup = prev;
+        updateSettingsUI();
+        return;
+    }
+    updateSettingsUI();
+}
+
+/** 删除全部本地数据（聊天记录 / 我的学生 / 自定义学生 / 设置）并刷新页面 */
+function clearLocalData() {
+    confirmModal(T('clearLocalDataTitle', null, '删除本地数据'),
+        escapeHtml(T('clearLocalDataConfirm', null, '将删除全部本地数据：聊天记录、我的学生、自定义学生与通用设置。删除后无法恢复，确定继续吗？')),
+        () => {
+            try {
+                // 1) 按配置里的 key 删除（测试 harness 会换成自己的 key 前缀）
+                [myKey(), chatsKey(), legacyChatsKey(), customStudentsKey(), settingsKey()]
+                    .forEach(k => { if (k) localStorage.removeItem(k); });
+                // 2) 顺带清掉所有 momotalk_ 前缀的历史遗留 key
+                const leftovers = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (k && /^momotalk_/i.test(k)) leftovers.push(k);
+                }
+                leftovers.forEach(k => localStorage.removeItem(k));
+            } catch (e) {
+                console.error('删除本地数据失败：', e);
+            }
+            location.reload();
+        });
+}
+
+function siteLabel(site) {
+    return site === 'xiaohongshu'
+        ? T('siteXiaohongshu', null, '小红书')
+        : T('siteChannels', null, '视频号');
+}
+
+function updateGeneralUI() {
+    VIDEO_SITES.forEach(site => {
+        const btn = document.getElementById('site-btn-' + site);
+        if (!btn) return;
+        btn.textContent = siteLabel(site);
+        if (settings.defaultVideoSite === site) btn.classList.add('active');
+        else btn.classList.remove('active');
+    });
+}
+
+function setDefaultVideoSite(site) {
+    const prev = settings.defaultVideoSite;
+    const next = normalizeVideoSite(site);
+    if (next === prev) return;
+    settings.defaultVideoSite = next;
+    // 写不进去（隐私模式/配额满）就回滚，避免界面显示已切换、刷新后却变回去
+    if (!saveSettings()) {
+        settings.defaultVideoSite = prev;
+        updateGeneralUI();
+        return;
+    }
+    updateGeneralUI();
+    renderTutorialList();
+}
+
+/* ================= 教程视频（resources/video.json） ================= */
+function tutorialUrl() {
+    return (CONFIG.tutorial && CONFIG.tutorial.url) || './resources/video.json';
+}
+
+// 只放行 http(s) / 协议相对链接，避免 video.json / 配置里出现 javascript: 之类的地址
+function safeUrl(u) {
+    let s = pickString(u);
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s)) return s;
+    if (s.startsWith('//')) {
+        return (location.protocol === 'https:' ? 'https:' : 'http:') + s;
+    }
+    return '';
+}
+
+function normalizeVideos(data) {
+    let list = [];
+    if (Array.isArray(data)) list = data;
+    else if (data && typeof data === 'object' && Array.isArray(data.videos)) list = data.videos;
+
+    const out = [];
+    list.forEach((item, i) => {
+        if (!item || typeof item !== 'object') return;
+        const links = (item.links && typeof item.links === 'object') ? item.links : item;
+        const channels = safeUrl(links.channels || links.wechat || links.shipinhao || links.videoAccount);
+        const xhs = safeUrl(links.xiaohongshu || links.redbook || links.xhs || links.red);
+        let title = pickString(item.title || item.name);
+        let description = pickString(item.description || item.desc || item.text || item.intro);
+        if (!description) description = title;
+        // 只有 title 没有 description 时，避免同一段文字渲染两遍
+        if (title && title === description) title = '';
+        if (!description) return;
+        out.push({
+            id: pickString(item.id) || ('video-' + (i + 1)),
+            title: title,
+            description: description,
+            links: { channels: channels, xiaohongshu: xhs }
+        });
+    });
+    return out;
+}
+
+async function loadVideos(force) {
+    if (videosLoading) return;
+    if (videosLoaded && !force) return;
+    videosLoading = true;
+    videosError = null;
+    renderTutorialList();
+    try {
+        const res = await fetch(tutorialUrl(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        videos = normalizeVideos(await res.json());
+        videosLoaded = true;
+    } catch (e) {
+        console.error('video.json 加载失败：', e);
+        videos = [];
+        videosError = e;
+    } finally {
+        videosLoading = false;
+        renderTutorialList();
+    }
+}
+
+// 按「默认跳转视频网站」选链接；当前网站没有该视频时自动回退到另一个网站
+function pickVideoLink(v) {
+    const first = settings.defaultVideoSite;
+    const second = first === 'channels' ? 'xiaohongshu' : 'channels';
+    if (v.links[first]) return { url: v.links[first], site: first };
+    if (v.links[second]) return { url: v.links[second], site: second };
+    return { url: '', site: '' };
+}
+
+function renderTutorialList() {
+    const box = document.getElementById('tutorial-list');
+    const empty = document.getElementById('tutorial-empty');
+    if (!box || !empty) return;
+
+    if (videosLoading) {
+        box.innerHTML = '';
+        box.style.display = 'none';
+        empty.style.display = '';
+        empty.innerHTML = `<div class="loading-tip" style="height:auto;padding:24px 0;">
+            <div class="spinner"></div><span>${escapeHtml(T('tutorialLoading', null, '正在读取教程…'))}</span></div>`;
+        return;
+    }
+    if (videosError) {
+        box.innerHTML = '';
+        box.style.display = 'none';
+        empty.style.display = '';
+        empty.innerHTML = `
+            <div style="font-size:14px;color:#666;margin-bottom:8px;">${escapeHtml(T('tutorialErrorTitle', null, '无法读取教程内容'))}</div>
+            <div style="font-size:12px;color:#aaa;line-height:1.7;">${escapeHtml(T('tutorialErrorHint', null, '请确认 resources/video.json 存在且可访问。'))}<br>${escapeHtml(tutorialUrl())}</div>
+            <button onclick="loadVideos(true)">${escapeHtml(T('tutorialReload', null, '重新读取'))}</button>`;
+        return;
+    }
+    if (!videos.length) {
+        box.innerHTML = '';
+        box.style.display = 'none';
+        empty.style.display = '';
+        empty.innerHTML = `${escapeHtml(T('tutorialEmpty', null, '暂无教程内容'))}<br><span style="font-size:12px;color:#c4c4c4;">${escapeHtml(T('tutorialEmptyHint', null, '在 resources/video.json 中填入视频后刷新即可显示'))}</span>`;
+        return;
+    }
+
+    empty.style.display = 'none';
+    box.style.display = '';
+    const missing = escapeHtml(T('tutorialLinkMissing', null, '暂无链接'));
+    box.innerHTML = videos.map(v => {
+        const link = pickVideoLink(v);
+        const title = v.title ? `<div class="tutorial-title">${escapeHtml(v.title)}</div>` : '';
+        const desc = `<div class="tutorial-desc">${escapeHtml(v.description)}</div>`;
+        if (!link.url) {
+            return `<div class="tutorial-item disabled">
+                <div class="tutorial-info">${title}${desc}</div>
+                <span class="tutorial-site muted">${missing}</span>
+            </div>`;
+        }
+        // 只展示默认视频网站的那一个链接，点击文字介绍即跳转
+        return `<a class="tutorial-item" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">
+            <div class="tutorial-info">${title}${desc}</div>
+            <span class="tutorial-site">${escapeHtml(siteLabel(link.site))}</span>
+            <span class="tutorial-arrow">›</span>
+        </a>`;
+    }).join('');
+}
+
+function setActiveNav(which) {
+    document.querySelectorAll('.bottom-nav .nav-item').forEach(el => el.classList.remove('active'));
+    if (which === 'messages') {
+        document.getElementById('nav-messages-btn').classList.add('active');
+    } else if (which === 'more') {
+        document.getElementById('nav-more-btn').classList.add('active');
+    }
+}
+
+function switchToList() {
+    document.getElementById('more-page').classList.remove('active');
+    document.getElementById('list-page').classList.remove('hide');
+    document.querySelector('.bottom-nav').classList.remove('hidden');
+    setActiveNav('messages');
+    backToMoreMain();
+}
+
+function switchToMore() {
+    document.getElementById('list-page').classList.add('hide');
+    document.getElementById('more-page').classList.add('active');
+    document.querySelector('.bottom-nav').classList.remove('hidden');
+    setActiveNav('more');
+    // 若上次停留在"关于/通用设置/学生设置"子页，回到"更多"主菜单，
+    // 否则点底部"更多"看起来毫无反应
+    backToMoreMain();
+    fillDeveloperInfo();
+}
+
+function openMoreSection(name) {
+    document.querySelectorAll('.more-panel').forEach(el => el.classList.remove('active'));
+    const sec = document.getElementById('more-' + name);
+    if (!sec) return;
+    sec.classList.add('active');
+    // 需求：打开「更多」的栏目后隐藏下方导航栏
+    document.querySelector('.bottom-nav').classList.add('hidden');
+
+    const titles = {
+        about: T('aboutTitle', null, '关于'),
+        general: T('generalTitle', null, '通用设置'),
+        tutorial: T('tutorialTitle', null, '教程'),
+        students: T('studentsTitle', null, '学生设置')
+    };
+    document.getElementById('more-header-title').textContent = titles[name] || T('moreTitle', null, '更多');
+    document.getElementById('more-back-btn').classList.add('show');
+
+    if (name === 'about') fillAboutInfo();
+    else if (name === 'general') { updateGeneralUI(); updateSettingsUI(); }
+    else if (name === 'tutorial') loadVideos();
+    else if (name === 'students') { updateSettingsUI(); renderCustomStudentsUI(); }
+}
+
+function backToMoreMain() {
+    document.querySelectorAll('.more-panel').forEach(el => el.classList.remove('active'));
+    document.getElementById('more-main').classList.add('active');
+    document.getElementById('more-header-title').textContent = T('moreTitle', null, '更多');
+    document.getElementById('more-back-btn').classList.remove('show');
+    document.querySelector('.bottom-nav').classList.remove('hidden');
+}
+
+function expandStudents(rawList) {
+    const result = [];
+    const usedIds = new Set();
+
+    rawList.forEach(raw => {
+        const baseId = Number(raw && raw.id);
+        if (!Number.isFinite(baseId)) return;
+
+        const givenCn = (raw.givenName && (raw.givenName.cn || raw.givenName.nm)) || '';
+        const familyCn = (raw.familyName && (raw.familyName.cn || raw.familyName.nm)) || '';
+        const fullName = buildDisplayName(familyCn, givenCn) || ('学生#' + baseId);
+        const shortName = givenCn || familyCn || fullName;
+
+        const introduction = pickDescription(raw);
+        const gallery = normalizeGallery(raw.gallery);
+
+        const familyName = raw.familyName || {};
+        const givenName = raw.givenName || {};
+
+        const baseAvatar = pickAvatarUrl(
+            raw.avatar, raw.avatarUrl, raw.avatar_url, raw.avatarURL,
+            raw.portrait, raw.portraitUrl,
+            raw.image, raw.imageUrl,
+            raw.icon, raw.iconUrl
+        );
+
+        const skinList = Array.isArray(raw.skinList) ? raw.skinList : [];
+
+        let mainSkinIndex = -1;
+        for (let i = 0; i < skinList.length; i++) {
+            const s = skinList[i];
+            const skinName = String((s && (s.skin_cn || s.skin)) || '').trim();
+            if (!skinName) { mainSkinIndex = i; break; }
+        }
+
+        let mainAvatar = baseAvatar;
+        if (mainSkinIndex >= 0) {
+            const ms = skinList[mainSkinIndex];
+            mainAvatar = pickAvatarUrl(
+                ms && ms.avatar, ms && ms.avatarUrl, ms && ms.avatar_url,
+                ms && ms.portrait, ms && ms.portraitUrl,
+                ms && ms.image, ms && ms.imageUrl,
+                baseAvatar
+            ) || baseAvatar;
+        }
+
+        let mainId = baseId;
+        while (usedIds.has(mainId)) mainId = mainId * 100 + 1;
+        usedIds.add(mainId);
+
+        result.push({
+            id: mainId,
+            baseId: baseId,
+            skinIndex: mainSkinIndex,
+            displayName: fullName,
+            shortName: shortName,
+            avatar: mainAvatar,
+            introduction: introduction,
+            familyName: familyName,
+            givenName: givenName,
+            gallery: gallery,
+            skinName: '',
+            searchText: [fullName, familyCn, givenCn].filter(Boolean).join(' ').toLowerCase()
+        });
+
+        skinList.forEach((skin, idx) => {
+            if (idx === mainSkinIndex) return;
+            const skinName = String((skin && (skin.skin_cn || skin.skin)) || '').trim();
+            if (!skinName) return;
+
+            let entryId = baseId * 100 + idx;
+            let guard = 0;
+            while ((usedIds.has(entryId) || entryId === mainId) && guard < 20) {
+                entryId = entryId * 100 + 1;
+                guard++;
+            }
+            if (usedIds.has(entryId)) return;
+            usedIds.add(entryId);
+
+            const skinAvatar = pickAvatarUrl(
+                skin && skin.avatar, skin && skin.avatarUrl, skin && skin.avatar_url,
+                skin && skin.portrait, skin && skin.portraitUrl,
+                skin && skin.image, skin && skin.imageUrl,
+                baseAvatar
+            ) || baseAvatar;
+            const displayName = fullName + '（' + skinName + '）';
+
+            result.push({
+                id: entryId,
+                baseId: baseId,
+                skinIndex: idx,
+                displayName: displayName,
+                shortName: shortName,
+                avatar: skinAvatar,
+                introduction: introduction,
+                familyName: familyName,
+                givenName: givenName,
+                gallery: gallery,
+                skinName: skinName,
+                searchText: [fullName, skinName, familyCn, givenCn].filter(Boolean).join(' ').toLowerCase()
+            });
+        });
+    });
+
+    // 学生库里存在同名条目（例如两个「？？？」占位角色），列表/选择器里无法区分，
+    // 这里给重名的条目补上 #id 后缀（只影响重名项）。
+    const nameCount = {};
+    result.forEach(s => { nameCount[s.displayName] = (nameCount[s.displayName] || 0) + 1; });
+    result.forEach(s => {
+        if (nameCount[s.displayName] > 1) {
+            s.displayName = s.displayName + '（#' + s.id + '）';
+            s.searchText = (s.searchText + ' #' + s.id).toLowerCase();
+        }
+    });
+
+    return result;
+}
+
+/* ================= 自定义学生（学生设置里添加） ================= */
+
+function customStudentsKey() { return (CONFIG.storage && CONFIG.storage.customStudentsKey) || 'momotalk_custom_students_v1'; }
+
+function normalizeCustomStudents(raw) {
+    if (!Array.isArray(raw)) return [];
+    const out = [];
+    const used = new Set();
+    raw.forEach(item => {
+        if (!item || typeof item !== 'object') return;
+        const id = Number(item.id);
+        const name = pickString(item.name != null ? item.name : item.displayName);
+        if (!Number.isFinite(id) || id <= 0 || !name || used.has(id)) return;
+        used.add(id);
+        out.push({
+            id: id,
+            name: name,
+            avatar: pickString(item.avatar)
+        });
+    });
+    return out;
+}
+
+function loadCustomStudents() {
+    try {
+        const raw = localStorage.getItem(customStudentsKey());
+        customStudents = raw ? normalizeCustomStudents(JSON.parse(raw)) : [];
+    } catch (e) {
+        console.error('读取自定义学生失败：', e);
+        customStudents = [];
+    }
+}
+
+function saveCustomStudents() {
+    try {
+        localStorage.setItem(customStudentsKey(), JSON.stringify(customStudents));
+        return true;
+    } catch (e) {
+        console.error('保存自定义学生失败：', e);
+        showToast(T('customStudentSaveFail', null, '自定义学生保存失败，本地存储空间可能不足'));
+        return false;
+    }
+}
+
+function customStudentToLibraryItem(rec) {
+    const name = rec.name;
+    return {
+        id: rec.id,
+        baseId: rec.id,
+        skinIndex: -1,
+        displayName: name,
+        shortName: name,
+        avatar: rec.avatar || fallbackAvatar(name),
+        introduction: '',
+        familyName: {},
+        givenName: {},
+        gallery: [],
+        skinName: '',
+        custom: true,
+        searchText: name.toLowerCase()
+    };
+}
+
+function mergeCustomStudentsIntoLibrary() {
+    if (!Array.isArray(library)) return;
+    library = library.filter(s => !s.custom);
+    customStudents.forEach(rec => {
+        const entry = customStudentToLibraryItem(rec);
+        if (library.some(s => s.id === entry.id)) return;
+        library.push(entry);
+    });
+    library.forEach(s => { libraryById[s.id] = s; });
+}
+
+function nextCustomStudentId() {
+    let max = 900000;
+    const mark = n => {
+        const v = Number(n);
+        if (Number.isFinite(v) && v > max) max = v;
+    };
+    library.forEach(s => { mark(s.baseId); mark(s.id); });
+    customStudents.forEach(s => mark(s.id));
+    myStudents.forEach(s => mark(s.id));
+    return max + 1;
+}
+
+function updateCustomStudentIdDisplay() {
+    const el = document.getElementById('custom-student-id');
+    if (el) el.textContent = '#' + nextCustomStudentId();
+}
+
+function resetCustomAvatarPreview() {
+    pendingCustomAvatar = '';
+    const img = document.getElementById('custom-avatar-preview');
+    const plus = document.getElementById('custom-avatar-plus');
+    if (img) { img.src = ''; img.style.display = 'none'; }
+    if (plus) plus.style.display = '';
+}
+
+function onCustomAvatarFile(event) {
+    const file = event.target.files && event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!/^image\//.test(file.type || '')) {
+        showToast(T('localImageInvalid', null, '请选择图片文件'));
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        compressImage(String(e.target.result), 240, 0.85).then(dataUrl => {
+            pendingCustomAvatar = dataUrl;
+            const img = document.getElementById('custom-avatar-preview');
+            const plus = document.getElementById('custom-avatar-plus');
+            if (img) { img.src = dataUrl; img.style.display = ''; }
+            if (plus) plus.style.display = 'none';
+        }).catch(err => {
+            console.error('自定义头像处理失败：', err);
+            showToast(T('localImageFail', null, '图片处理失败'));
+        });
+    };
+    reader.onerror = () => showToast(T('localImageFail', null, '图片读取失败'));
+    reader.readAsDataURL(file);
+}
+
+function addCustomStudent() {
+    if (!libraryReady) {
+        showToast(T('notReadyTitle', null, '提示') + '：' + T('notReadyBody', null, '学生资料尚未加载完成，请稍候。'));
+        return;
+    }
+    const nameInput = document.getElementById('custom-student-name');
+    const name = (nameInput && nameInput.value || '').trim();
+    if (!name) {
+        showToast(T('customStudentNameRequired', null, '请输入学生姓名'));
+        return;
+    }
+    const id = nextCustomStudentId();
+    const rec = { id: id, name: name, avatar: pendingCustomAvatar || '' };
+    customStudents.push(rec);
+    if (!saveCustomStudents()) {
+        customStudents.pop();
+        return;
+    }
+    mergeCustomStudentsIntoLibrary();
+    addStudentToMyList(id);
+    if (nameInput) nameInput.value = '';
+    resetCustomAvatarPreview();
+    renderContactList();
+    renderCustomStudentsUI();
+    showToast(T('customStudentAdded', { name: name }, '已添加学生：{name}'));
+}
+
+function deleteCustomStudent(id) {
+    const rec = customStudents.find(s => s.id === id);
+    if (!rec) return;
+    confirmModal(T('customStudentDeleteTitle', null, '删除自定义学生'),
+        escapeHtml(T('customStudentDeleteConfirm', { name: rec.name }, '确定删除学生「{name}」吗？该学生的聊天记录也会一起删除。')),
+        () => {
+            customStudents = customStudents.filter(s => s.id !== id);
+            saveCustomStudents();
+            library = library.filter(s => s.id !== id);
+            delete libraryById[id];
+            // 该自定义学生可能有多个会话：全部移出，并清掉各自 chatId 的聊天记录
+            const removedChatIds = myStudents.filter(s => s.studentId === id).map(s => s.id);
+            myStudents = myStudents.filter(s => s.studentId !== id);
+            saveMyStudents();
+            removedChatIds.forEach(cid => { delete chats[cid]; });
+            saveChats();
+            renderContactList();
+            renderCustomStudentsUI();
+        });
+}
+
+function renderCustomStudentsUI() {
+    const list = document.getElementById('custom-student-list');
+    if (list) {
+        if (!customStudents.length) {
+            list.innerHTML = `<div class="custom-student-empty">${escapeHtml(T('customStudentEmpty', null, '还没有自定义学生'))}</div>`;
+        } else {
+            list.innerHTML = customStudents.map(rec => {
+                const avatar = rec.avatar || fallbackAvatar(rec.name);
+                return `<div class="custom-student-item">
+                    <img class="custom-student-avatar" src="${escapeHtml(avatar)}"
+                         data-fallback="${escapeHtml(fallbackAvatar(rec.name))}" referrerpolicy="no-referrer" alt="">
+                    <div class="custom-student-info">
+                        <div class="custom-student-name">${escapeHtml(rec.name)}</div>
+                        <div class="custom-student-code">#${rec.id}</div>
+                    </div>
+                    <button type="button" class="box-edit-op danger" data-delete-custom="${rec.id}">${escapeHtml(T('itemDelete', null, '删除'))}</button>
+                </div>`;
+            }).join('');
+            list.querySelectorAll('[data-delete-custom]').forEach(btn => {
+                btn.addEventListener('click', () => deleteCustomStudent(Number(btn.dataset.deleteCustom)));
+            });
+        }
+    }
+    updateCustomStudentIdDisplay();
+}
+
+function matchStudent(s, q) {
+    if (!q) return true;
+    return (s.searchText || '').includes(q);
+}
+
+async function loadLibrary() {
+    const list = document.getElementById('contact-list');
+    list.innerHTML = `<div class="loading-tip"><div class="spinner"></div><span>${escapeHtml(T('loadingLibrary', null, '正在读取学生资料…'))}</span></div>`;
+
+    const url = CONFIG.app.studentsUrl || './resources/students.json';
+
+    try {
+        studentsBaseUrl = new URL(url, location.href).href;
+    } catch (e) {
+        studentsBaseUrl = new URL('./resources/students.json', location.href).href;
+    }
+
+    try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + res.statusText);
+        const data = await res.json();
+        if (!Array.isArray(data)) throw new Error('students.json 的顶层结构应为数组');
+
+        library = expandStudents(data);
+        libraryById = {};
+        library.forEach(s => { libraryById[s.id] = s; });
+        mergeCustomStudentsIntoLibrary();
+        libraryReady = true;
+        renderContactList();
+    } catch (err) {
+        libraryReady = false;
+        const title = T('loadErrorTitle', null, '无法读取学生资料');
+        const hint = T('loadErrorHint', null, '请确认 resources/students.json 与 HTML 位于同一目录。');
+        const reload = T('reloadBtn', null, '重新读取');
+        list.innerHTML = `
+            <div class="empty-tip">
+                <div style="font-size:15px;color:#666;margin-bottom:10px;">${escapeHtml(title)}</div>
+                <div style="font-size:12px;color:#aaa;">
+                    ${escapeHtml(err.message || String(err))}<br>${escapeHtml(hint)}
+                </div>
+                <button onclick="loadLibrary()">${escapeHtml(reload)}</button>
+            </div>`;
+    }
+}
+
+function renderContactList() {
+    const list = document.getElementById('contact-list');
+    if (!libraryReady) return;
+
+    let entries = myStudents
+        .map(entry => {
+            const stu = libraryById[entry.studentId];
+            if (!stu) return null;
+            return {
+                chatId: entry.id,
+                studentId: stu.id,
+                displayName: stu.displayName,
+                shortName: stu.shortName,
+                avatar: stu.avatar,
+                introduction: stu.introduction,
+                skinName: stu.skinName,
+                unread: entry.unread || 0,
+                addedAt: entry.addedAt || 0
+            };
+        })
+        .filter(Boolean);
+
+    if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        entries = entries.filter(s => (s.displayName + ' ' + (s.skinName || '')).toLowerCase().includes(q));
+    }
+
+    entries.sort((a, b) => {
+        const la = getLastMsg(a.chatId);
+        const lb = getLastMsg(b.chatId);
+        // 缺少/非法的 time 要回退到 addedAt，否则 tb - ta 得到 NaN，列表顺序会随机跳动
+        const ta = (la && Number(la.time)) || a.addedAt || 0;
+        const tb = (lb && Number(lb.time)) || b.addedAt || 0;
+        return tb - ta;
+    });
+
+    if (entries.length === 0) {
+        list.innerHTML = `
+            <div class="empty-tip">
+                ${searchQuery
+                    ? escapeHtml(T('emptySearch', null, '没有找到匹配的学生形态'))
+                    : `${escapeHtml(T('emptyMyStudents', null, '还没有添加学生'))}<br><span style="font-size:12px;color:#c4c4c4;">${escapeHtml(T('emptyHint', null, '点击下方 + 从学生库中选择'))}</span>`}
+            </div>`;
+        return;
+    }
+
+    list.innerHTML = entries.map(s => {
+        const name = s.displayName;
+        const avatar = s.avatar || fallbackAvatar(name);
+        const last = getLastMsg(s.chatId);
+        // 同一角色可以存在多个会话：列表不显示编号，用淡灰字展示创建 / 最后修改时间
+        const createdTs = Number(s.addedAt) || 0;
+        const modifiedTs = last && Number(last.time) ? Number(last.time) : createdTs;
+        const datesHtml = `<div class="contact-dates">${escapeHtml(T('contactCreated', null, '创建'))} ${escapeHtml(formatChatDate(createdTs))} · ${escapeHtml(T('contactModified', null, '修改'))} ${escapeHtml(formatChatDate(modifiedTs))}</div>`;
+
+        let preview;
+        if (last) {
+            // 兜底：即使数据被外部改坏，也保证这里拿到的是字符串
+            const rawText = typeof last.text === 'string' ? last.text : String(last.text == null ? '' : last.text);
+            const isImg = isImageUrl(rawText);
+            let text = isImg ? T('imagePlaceholder', null, '[图片]') : rawText.replace(/\n/g, ' ');
+            if (text.length > 40) text = text.slice(0, 40) + '…';
+            preview = last.role === 'sensei'
+                ? `<span class="prefix-sensei">${escapeHtml(T('mePrefix', null, '[我]'))}</span> ${escapeHtml(text)}`
+                : escapeHtml(text);
+        } else if (s.skinName) {
+            preview = `<span class="skin-tag">${escapeHtml(T('skinPreview', null, '暂无消息'))}</span>`;
+        } else {
+            const intro = (s.introduction || '').replace(/\n/g, ' ').trim();
+            preview = intro
+                ? escapeHtml(intro.length > 60 ? intro.slice(0, 60) + '…' : intro)
+                : `<span style="color:#ccc;">${escapeHtml(T('startChat', { name: s.shortName }, '开始与 {name} 聊天吧'))}</span>`;
+        }
+
+        const unreadHtml = s.unread > 0
+            ? `<div class="unread-badge">${s.unread > 99 ? '99+' : s.unread}</div>`
+            : '';
+
+        return `<div class="contact-item" data-id="${escapeHtml(s.chatId)}">
+            <img class="contact-avatar" src="${escapeHtml(avatar)}"
+                 data-fallback="${escapeHtml(fallbackAvatar(name))}"
+                 referrerpolicy="no-referrer" alt="" loading="lazy">
+            <div class="contact-info">
+                <div class="contact-name">${escapeHtml(name)}</div>
+                <div class="contact-preview">${preview}</div>
+                ${datesHtml}
+            </div>
+            ${unreadHtml}
+        </div>`;
+    }).join('');
+}
+
+/** 列表里的淡灰日期：今年只显示 MM-DD HH:mm，跨年显示 YYYY-MM-DD HH:mm */
+function formatChatDate(ts) {
+    const n = Number(ts);
+    if (!Number.isFinite(n) || n <= 0) return '—';
+    const d = new Date(n);
+    const p = v => String(v).padStart(2, '0');
+    const datePart = d.getFullYear() === new Date().getFullYear()
+        ? `${p(d.getMonth() + 1)}-${p(d.getDate())}`
+        : `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    return `${datePart} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function onSearch() {
+    searchQuery = document.getElementById('search-input').value.trim();
+    renderContactList();
+}
+
+(function bindListEvents() {
+    const list = document.getElementById('contact-list');
+
+    const clearTimer = () => {
+        if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+    };
+
+    let pressStart = null;
+
+    list.addEventListener('pointerdown', e => {
+        const item = e.target.closest('.contact-item');
+        if (!item) return;
+        // 只响应鼠标左键 / 触摸主指针
+        if (e.button !== undefined && e.button !== 0) return;
+        // 多指同时按下时先清掉上一个计时器，否则会对上一个学生误弹菜单
+        clearTimer();
+        longPressFired = false;
+        pressStart = { x: e.clientX, y: e.clientY };
+        const id = item.dataset.id;
+        pressTimer = setTimeout(() => {
+            pressTimer = null;
+            pressStart = null;
+            longPressFired = true;
+            showListContextMenu(id);
+        }, 600);
+    });
+
+    ['pointerup', 'pointercancel', 'pointerleave', 'scroll'].forEach(ev => {
+        list.addEventListener(ev, clearTimer, { passive: true });
+    });
+
+    // 原来的 pointermove 有任何抖动就取消长按，导致长按几乎按不出来；改为超过阈值才取消
+    list.addEventListener('pointermove', e => {
+        if (!pressStart) return;
+        const dx = e.clientX - pressStart.x;
+        const dy = e.clientY - pressStart.y;
+        if (dx * dx + dy * dy > 100) clearTimer();
+    }, { passive: true });
+
+    list.addEventListener('click', e => {
+        if (longPressFired) { longPressFired = false; return; }
+        const item = e.target.closest('.contact-item');
+        if (item) openChat(item.dataset.id);
+    });
+
+    list.addEventListener('contextmenu', e => {
+        const item = e.target.closest('.contact-item');
+        if (!item) return;
+        e.preventDefault();
+        showListContextMenu(item.dataset.id);
+    });
+})();
+
+function showListContextMenu(chatId) {
+    const entry = myStudents.find(s => s.id === chatId);
+    const stu = entry ? libraryById[entry.studentId] : null;
+    if (!stu || !entry) return;
+
+    const msgCount = (chats[chatId] || []).length;
+    const html = `
+        <div style="font-size:13px;color:#888;margin-bottom:12px;text-align:center;">
+            ${escapeHtml(T('manageSubtitle', { name: stu.displayName, count: msgCount }, '{name} · 共 {count} 条消息'))}
+        </div>
+        <input type="number" class="modal-input" id="set-unread-input"
+               min="0" value="${entry.unread || 0}"
+               placeholder="${escapeHtml(T('unreadPlaceholder', null, '未读数量（仅列表显示）'))}">
+    `;
+
+    showModal(T('manageTitle', null, '管理会话'), html, [
+        { text: T('manageCancel', null, '取消'), class: 'cancel', onClick: closeModal },
+        {
+            text: T('manageClear', null, '清空记录'), class: 'danger',
+            onClick: () => {
+                delete chats[chatId];
+                entry.unread = 0; // 消息都清空了，未读角标不应该还留着
+                saveMyStudents();
+                saveChats();
+                renderContactList();
+                closeModal();
+            }
+        },
+        {
+            text: T('manageRemove', null, '移出列表'), class: 'danger',
+            onClick: () => {
+                myStudents = myStudents.filter(s => s.id !== chatId);
+                delete chats[chatId];
+                saveMyStudents();
+                saveChats();
+                renderContactList();
+                closeModal();
+            }
+        },
+        {
+            text: T('manageSave', null, '保存'), class: 'confirm',
+            onClick: () => {
+                const v = parseInt(document.getElementById('set-unread-input').value, 10);
+                entry.unread = Number.isFinite(v) && v > 0 ? v : 0;
+                saveMyStudents();
+                renderContactList();
+                closeModal();
+            }
+        }
+    ]);
+}
+
+function openStudentPicker() {
+    if (!libraryReady) {
+        showModal(T('notReadyTitle', null, '提示'),
+            `<div style="text-align:center;color:#888;font-size:14px;line-height:1.8;">${escapeHtml(T('notReadyBody', null, '学生资料尚未加载完成。'))}</div>`,
+            [{ text: T('notReadyOk', null, '知道了'), class: 'confirm', onClick: closeModal }]);
+        return;
+    }
+
+    const html = `
+        <div class="picker-wrap">
+            <input type="text" class="modal-input" id="picker-search"
+                   placeholder="${escapeHtml(T('pickerPlaceholder', null, '搜索学生姓名或形态…'))}"
+                   autocomplete="off" style="margin-bottom:8px;">
+            <div class="picker-list" id="picker-list"></div>
+        </div>
+    `;
+
+    showModal(T('pickerTitle', null, '选择学生形态'), html, [
+        { text: T('pickerDone', null, '完成'), class: 'confirm', onClick: () => { closeModal(); renderContactList(); } }
+    ]);
+
+    renderPickerList('');
+
+    const input = document.getElementById('picker-search');
+    input.addEventListener('input', () => renderPickerList(input.value.trim()));
+    setTimeout(() => {
+        if (modalOverlay.classList.contains('active')) input.focus();
+    }, 100);
+}
+
+function renderPickerList(query) {
+    const box = document.getElementById('picker-list');
+    if (!box) return;
+
+    // 同一角色允许多个会话：这里按 studentId 标记「已添加过」，但点击仍可再添加一个新会话
+    const addedSet = new Set(myStudents.map(s => s.studentId));
+    const q = query.toLowerCase();
+
+    let items = library;
+    if (q) items = items.filter(s => matchStudent(s, q));
+
+    const MAX = 400;
+    const limited = items.slice(0, MAX);
+
+    if (limited.length === 0) {
+        box.innerHTML = `<div class="picker-empty">${escapeHtml(T('pickerEmpty', null, '没有匹配的学生形态'))}</div>`;
+        return;
+    }
+
+    const addedTxt = T('pickerAdded', null, '已添加');
+    const addTxt = T('pickerAdd', null, '＋ 添加');
+    const readdTxt = T('pickerReadd', null, '＋ 再添加一个');
+
+    box.innerHTML = limited.map(s => {
+        const added = addedSet.has(s.id);
+        const avatar = s.avatar || fallbackAvatar(s.displayName);
+        return `<div class="picker-item ${added ? 'added' : ''}" data-id="${s.id}">
+            <img class="picker-avatar" src="${escapeHtml(avatar)}"
+                 data-fallback="${escapeHtml(fallbackAvatar(s.displayName))}"
+                 referrerpolicy="no-referrer" alt="" loading="lazy">
+            <div class="picker-name">${escapeHtml(s.displayName)}</div>
+            <div class="picker-status">${added ? escapeHtml(readdTxt) : escapeHtml(addTxt)}</div>
+        </div>`;
+    }).join('') + (items.length > MAX
+        ? `<div class="picker-empty">${escapeHtml(T('pickerMore', { n: items.length - MAX }, '还有 {n} 个形态未显示，请输入关键字搜索'))}</div>`
+        : '');
+
+    box.querySelectorAll('.picker-item').forEach(el => {
+        el.addEventListener('click', () => {
+            // 每次点击都新建一个独立会话（重复角色也可多次添加）
+            addStudentToMyList(Number(el.dataset.id));
+            el.classList.add('added');
+            const status = el.querySelector('.picker-status');
+            if (status) status.textContent = readdTxt;
+            renderContactList();
+        });
+    });
+}
+
+/** 生成会话 id：时间戳 + 角色编号（同一毫秒重复时时间戳递增，保证唯一） */
+function newChatId(studentId) {
+    let ts = Date.now();
+    let id = ts + '_' + studentId;
+    while (myStudents.some(s => s.id === id) || Object.prototype.hasOwnProperty.call(chats, id)) {
+        ts += 1;
+        id = ts + '_' + studentId;
+    }
+    return id;
+}
+
+function addStudentToMyList(studentId) {
+    const stuId = Number(studentId);
+    if (!libraryById[stuId]) return null;
+    const chatId = newChatId(stuId);
+    myStudents.push({ id: chatId, studentId: stuId, unread: 0, addedAt: now() });
+    if (!Array.isArray(chats[chatId])) chats[chatId] = [];
+    saveMyStudents();
+    saveChats();
+    return chatId;
+}
+
+/* ================= 信息盒子：数据模型与工具 ================= */
+
+let playback = null;
+let morePanelOpen = false;
+
+function uid(prefix) {
+    return (prefix || 'x') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+const ITEM_TYPES = ['text', 'image', 'emoji', 'reply', 'story', 'narration1', 'narration2'];
+
+function newItem(type, data) {
+    const it = { id: uid('i'), type: type };
+    data = data || {};
+    if (type === 'text') {
+        it.text = String(data.text == null ? '' : data.text);
+    } else if (type === 'reply') {
+        it.title = T('replyTitle', null, '回复');
+        let options = Array.isArray(data.options)
+            ? data.options.map(x => String(x == null ? '' : x).trim()).filter(Boolean)
+            : [];
+        if (!options.length && data.text) options = [String(data.text).trim()].filter(Boolean);
+        it.options = options;
+    } else if (type === 'story') {
+        it.title = T('storyTitle', null, '好感故事');
+        it.text = String(data.text == null ? '' : data.text);
+    } else if (type === 'narration1' || type === 'narration2') {
+        it.text = String(data.text == null ? '' : data.text);
+    }
+    if (type === 'image' || type === 'emoji') it.src = String(data.src == null ? '' : data.src);
+    return it;
+}
+
+function getReplyOptions(it) {
+    if (!it) return [];
+    if (Array.isArray(it.options)) {
+        const list = it.options.map(x => String(x == null ? '' : x).trim()).filter(Boolean);
+        if (list.length) return list;
+    }
+    const text = String(it.text == null ? '' : it.text).trim();
+    return text ? [text] : [];
+}
+
+function storyButtonText() {
+    const stu = currentStudent();
+    return T('storyDefaultBtn', { name: stu ? stu.displayName : '' }, '进入{name}的好感故事');
+}
+
+function emptyBox(role) {
+    return { id: uid('b'), role: role === 'student' ? 'student' : 'sensei', time: now(), items: [] };
+}
+
+function itemSignature(it) {
+    return (it.type || '') + ':' + (it.text || '') + ':' + (it.src || '') + ':' + (it.title || '') +
+        ':' + (Array.isArray(it.options) ? it.options.join('\u0002') : '');
+}
+
+function boxSignature(box) {
+    return (box.role || '') + '|' + Number(box.time || 0) + '|' +
+        (box.items || []).map(itemSignature).join('\u0001');
+}
+
+function normalizeItem(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    let type = ITEM_TYPES.indexOf(raw.type) >= 0 ? raw.type : '';
+    if (!type) {
+        const src = String(raw.src || raw.url || raw.path || '');
+        type = src ? (src.indexOf('/emoji/') >= 0 ? 'emoji' : 'image') : 'text';
+    }
+    const it = { id: (typeof raw.id === 'string' && raw.id) ? raw.id : uid('i'), type: type };
+    if (type === 'text') {
+        const text = pickString(raw.text != null ? raw.text : raw.content);
+        if (!text) return null;
+        it.text = text;
+    } else if (type === 'reply') {
+        let options = Array.isArray(raw.options)
+            ? raw.options.map(x => pickString(x)).filter(Boolean)
+            : [];
+        if (!options.length) {
+            const text = pickString(raw.text != null ? raw.text : raw.content);
+            if (text) options = [text];
+        }
+        if (!options.length) return null;
+        it.title = T('replyTitle', null, '回复');
+        it.options = options;
+    } else if (type === 'story') {
+        // 好感故事文案不保存自定义内容：渲染时按当前学生重新生成
+        it.title = T('storyTitle', null, '好感故事');
+        it.text = '';
+    } else if (type === 'narration1' || type === 'narration2') {
+        const text = pickString(raw.text != null ? raw.text : raw.content);
+        if (!text) return null;
+        it.text = text;
+    } else {
+        const src = pickString(raw.src || raw.url || raw.path);
+        if (!src) return null;
+        it.src = src;
+    }
+    return it;
+}
+
+function normalizeBox(raw, fallbackTime) {
+    if (!raw || typeof raw !== 'object') return null;
+    const role = raw.role === 'student' ? 'student' : (raw.role === 'sensei' ? 'sensei' : '');
+    if (!role) return null;
+    const items = (Array.isArray(raw.items) ? raw.items : []).map(normalizeItem).filter(Boolean);
+    if (!items.length) return null;
+    let t = Number(raw.time);
+    if (!Number.isFinite(t) || t <= 0) t = fallbackTime || now();
+    return {
+        id: (typeof raw.id === 'string' && raw.id) ? raw.id : uid('b'),
+        role: role,
+        time: t,
+        items: items
+    };
+}
+
+// 旧版扁平消息数组 → 信息盒子（连续同角色合并）
+function legacyMessagesToBoxes(arr) {
+    const boxes = [];
+    let cur = null;
+    arr.forEach((m, i) => {
+        if (!m || typeof m !== 'object') return;
+        const role = m.role === 'student' ? 'student' : (m.role === 'sensei' ? 'sensei' : '');
+        if (!role) return;
+        const rawText = m.text == null ? '' : String(m.text);
+        const text = rawText.trim();
+        if (!text) return;
+        const item = isImageUrl(text)
+            ? { id: uid('i'), type: 'image', src: text }
+            : { id: uid('i'), type: 'text', text: rawText };
+        const rawTime = Number(m.time);
+        const time = (Number.isFinite(rawTime) && rawTime > 0) ? rawTime : now() + i;
+        if (!cur || cur.role !== role) {
+            cur = { id: uid('b'), role: role, time: time, items: [] };
+            boxes.push(cur);
+        }
+        cur.items.push(item);
+        cur.time = time;
+    });
+    return boxes;
+}
+
+function sanitizeChats(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    const base = now();
+    Object.keys(raw).forEach(k => {
+        const arr = raw[k];
+        if (!Array.isArray(arr)) return;
+        const looksLikeBoxes = arr.some(x => x && typeof x === 'object' && Array.isArray(x.items));
+        const boxes = looksLikeBoxes
+            ? arr.map((b, i) => normalizeBox(b, base + i)).filter(Boolean)
+            : legacyMessagesToBoxes(arr);
+        if (boxes.length) {
+            boxes.sort((a, b) => a.time - b.time);
+            out[k] = boxes;
+        }
+    });
+    return out;
+}
+
+function cloneBoxes(boxes) {
+    try { return JSON.parse(JSON.stringify(boxes || [])); }
+    catch (e) { return []; }
+}
+
+// 列表预览 / 排序
+function getLastMsg(studentId) {
+    const arr = chats[studentId];
+    if (!arr || !arr.length) return null;
+    const box = arr[arr.length - 1];
+    return { role: box.role, text: boxText(box), time: box.time };
+}
+
+function boxText(box) {
+    if (!box || !Array.isArray(box.items) || !box.items.length) return '';
+    const it = box.items[box.items.length - 1];
+    if (it.type === 'image') return T('imagePlaceholder', null, '[图片]');
+    if (it.type === 'emoji') return T('emojiPlaceholder', null, '[表情]');
+    if (it.type === 'reply') return getReplyOptions(it)[0] || T('replyTitle', null, '回复');
+    if (it.type === 'story') return storyButtonText();
+    if (it.type === 'narration1' || it.type === 'narration2') return it.text || '';
+    return it.text || '';
+}
+
+function itemPreview(it) {
+    if (it.type === 'image') return T('imagePlaceholder', null, '[图片]');
+    if (it.type === 'emoji') return T('emojiPlaceholder', null, '[表情]');
+    if (it.type === 'reply') return getReplyOptions(it).join(' / ');
+    if (it.type === 'story') return storyButtonText();
+    return it.text || '';
+}
+
+function itemTypeLabel(type) {
+    const map = {
+        text: T('itemTypeText', null, '文本'),
+        image: T('itemTypeImage', null, '图片'),
+        emoji: T('itemTypeEmoji', null, '表情'),
+        reply: T('itemTypeReply', null, '回复'),
+        story: T('itemTypeStory', null, '好感'),
+        narration1: T('itemTypeNarration1', null, '旁白1'),
+        narration2: T('itemTypeNarration2', null, '旁白2')
+    };
+    return map[type] || type;
+}
+
+function canEditItem(type) {
+    // 回复可以编辑选项；好感故事固定为「进入{学生名}的好感故事」，不可编辑；
+    // 旁白1 / 旁白2 是普通文本，可以编辑。
+    return type === 'text' || type === 'reply' || type === 'narration1' || type === 'narration2';
+}
+
+// 需要整盒居中的信息类型：回复框、好感故事框、旁白1、旁白2
+function isCenterItemType(type) {
+    return type === 'reply' || type === 'story' || type === 'narration1' || type === 'narration2';
+}
+
+function currentStudent() {
+    if (!currentStudentId) return null;
+    // currentStudentId 现在是「会话 id」（时间戳_角色编号），学生资料要按 entry.studentId 查
+    const entry = myStudents.find(s => s.id === currentStudentId);
+    const stuId = entry ? entry.studentId : Number(currentStudentId);
+    return libraryById[stuId] || null;
+}
+
+function chatBoxes() {
+    if (!currentStudentId) return [];
+    if (!Array.isArray(chats[currentStudentId])) chats[currentStudentId] = [];
+    return chats[currentStudentId];
+}
+
+/* ================= 聊天页渲染 ================= */
+
+function findChatEntry(chatId) {
+    const key = String(chatId);
+    return myStudents.find(s => s.id === key) || null;
+}
+
+function openChat(chatId) {
+    let entry = findChatEntry(chatId);
+    if (!entry) {
+        // 兼容旧调用方（例如调试钩子/旧代码传学生 id）：打开该学生的第一个会话
+        const stuId = Number(chatId);
+        entry = myStudents.find(s => s.studentId === stuId) || null;
+    }
+    if (!entry) return;
+    const stu = libraryById[entry.studentId];
+    if (!stu) return;
+    const actualChatId = entry.id;
+
+    stopPlayback(true);
+    closeMorePanel();
+
+    currentStudentId = actualChatId;
+    currentRole = 'sensei';
+    updateRoleUI();
+
+    const headerAvatar = document.getElementById('chat-header-avatar');
+    headerAvatar.dataset.fallback = fallbackAvatar(stu.displayName);
+    headerAvatar.removeAttribute('data-retries');
+    headerAvatar.src = stu.avatar || fallbackAvatar(stu.displayName);
+    document.getElementById('chat-header-name').textContent = stu.displayName;
+
+    if (entry.unread) {
+        entry.unread = 0;
+        saveMyStudents();
+    }
+
+    document.getElementById('list-page').classList.add('slide-out');
+    document.getElementById('chat-page').classList.add('slide-in');
+    document.querySelector('.bottom-nav').classList.add('hidden');
+
+    renderChat();
+}
+
+function closeChat() {
+    if (!currentStudentId) return;
+
+    // 需求 6：自动备份（默认关闭）
+    if (settings.autoBackup) autoBackup();
+
+    stopPlayback(true);
+    closeMorePanel();
+    resetPlayButton();
+
+    const page = document.getElementById('chat-page');
+    page.classList.remove('slide-in');
+    page.style.transform = '';
+    document.getElementById('list-page').classList.remove('slide-out');
+    document.querySelector('.bottom-nav').classList.remove('hidden');
+
+    // 清掉输入框：否则给 A 写的草稿会留在框里，打开 B 后一回车就发给了 B
+    const input = document.getElementById('chat-input');
+    if (input) { input.value = ''; input.style.height = 'auto'; }
+    currentStudentId = null;
+    renderContactList();
+}
+
+function scrollChatToBottom(container) {
+    const el = container || document.getElementById('chat-content');
+    if (!el) return;
+    requestAnimationFrame(() => { el.scrollTop = el.scrollHeight; });
+}
+
+function boxHtml(box) {
+    const stu = currentStudent();
+    const isSensei = box.role === 'sensei';
+    const studentName = stu ? stu.displayName : '';
+    const avatar = stu ? (stu.avatar || fallbackAvatar(stu.displayName)) : fallbackAvatar('?');
+    const avatarFallback = stu ? fallbackAvatar(stu.displayName) : fallbackAvatar('?');
+    const hasCard = (box.items || []).some(it => isCenterItemType(it.type));
+
+    const itemsHtml = (box.items || []).map(it =>
+        `<div class="msg-item" data-item-id="${escapeHtml(it.id)}">${itemHtml(it)}</div>`
+    ).join('');
+
+    const avatarHtml = isSensei ? '' :
+        `<img class="box-avatar" src="${escapeHtml(avatar)}" data-fallback="${escapeHtml(avatarFallback)}"
+              referrerpolicy="no-referrer" alt="">`;
+    const nameHtml = isSensei ? '' : `<div class="box-name">${escapeHtml(studentName)}</div>`;
+
+    return `<div class="msg-box ${isSensei ? 'sensei' : 'student'}${hasCard ? ' card-box' : ''}" data-box-id="${escapeHtml(box.id)}">
+        ${avatarHtml}
+        <div class="box-body">
+            ${nameHtml}
+            <div class="box-items">${itemsHtml}</div>
+        </div>
+    </div>`;
+}
+
+function itemHtml(it) {
+    if (it.type === 'image') {
+        return `<div class="msg-image-wrapper">
+            <img class="msg-image" src="${escapeHtml(it.src)}" data-fallback="${escapeHtml(brokenImage())}"
+                 referrerpolicy="no-referrer" alt="img" loading="lazy">
+        </div>`;
+    }
+    if (it.type === 'emoji') {
+        return `<div class="emoji-bubble">
+            <img class="emoji-img" src="${escapeHtml(it.src)}" data-fallback="${escapeHtml(brokenImage())}"
+                 referrerpolicy="no-referrer" alt="" loading="lazy">
+        </div>`;
+    }
+    if (it.type === 'reply') {
+        const options = getReplyOptions(it);
+        const optsHtml = options.map((opt, i) =>
+            `<button type="button" class="reply-option" data-option-index="${i}">${escapeHtml(opt)}</button>`
+        ).join('');
+        return `<div class="reply-panel">
+            <div class="reply-label"><span class="reply-bar"></span>${escapeHtml(T('replyTitle', null, '回复'))}</div>
+            <div class="reply-options">${optsHtml}</div>
+        </div>`;
+    }
+    if (it.type === 'story') {
+        // 参考游戏原版：浅粉卡片 + 粉色竖条「好感故事」标题 + 粉色按钮
+        return `<div class="story-panel">
+            <svg class="story-heart" viewBox="0 0 32 28" aria-hidden="true"><path d="M16 28S0 18.7 0 9.5C0 4.3 3.8 0 8.6 0c3 0 5.7 1.6 7.4 4.1C17.7 1.6 20.4 0 23.4 0 28.2 0 32 4.3 32 9.5 32 18.7 16 28 16 28Z"/></svg>
+            <div class="story-label"><span class="story-bar"></span>${escapeHtml(T('storyTitle', null, '好感故事'))}</div>
+            <div class="story-btn">
+                <span class="story-btn-text">${escapeHtml(storyButtonText())}</span>
+            </div>
+        </div>`;
+    }
+    if (it.type === 'narration1' || it.type === 'narration2') {
+        return `<div class="narration ${it.type === 'narration2' ? 'narration2' : 'narration1'}">${escapeHtml(it.text || '')}</div>`;
+    }
+    return `<div class="msg-bubble">${escapeHtml(it.text)}</div>`;
+}
+
+function renderChat() {
+    if (!currentStudentId) return;
+    if (playback) return;
+    const stu = currentStudent();
+    if (!stu) return;
+
+    const container = document.getElementById('chat-content');
+    const boxes = chatBoxes();
+
+    if (!boxes.length) {
+        const intro = (stu.introduction || '').trim();
+        container.innerHTML = `<div class="empty-tip" style="margin-top:40px;">
+            ${escapeHtml(T('chatEmpty', { name: stu.displayName }, '与 {name} 的聊天从这里开始'))}
+            ${intro ? `<div style="margin-top:12px;font-size:13px;color:#bbb;line-height:1.7;white-space:pre-wrap;">${escapeHtml(intro)}</div>` : ''}
+        </div>`;
+        return;
+    }
+
+    container.innerHTML = boxes.map(boxHtml).join('');
+    bindImageAutoScroll(container);
+    scrollChatToBottom(container);
+}
+
+// 图片是懒加载/异步加载的：加载完成后如果用户仍在底部附近，就继续贴底，
+// 否则（用户正在往上翻）不要打扰。
+function bindImageAutoScroll(container) {
+    container.querySelectorAll('img').forEach(img => {
+        if (img.complete) return;
+        img.addEventListener('load', () => {
+            if (!currentStudentId || playback) return;
+            const remain = container.scrollHeight - container.scrollTop - container.clientHeight;
+            if (remain < 200) container.scrollTop = container.scrollHeight;
+        }, { once: true });
+    });
+}
+
+/* ================= 身份切换 ================= */
+
+function toggleRole() {
+    if (playback) return;
+    currentRole = currentRole === 'sensei' ? 'student' : 'sensei';
+    updateRoleUI();
+}
+
+function updateRoleUI() {
+    const sw = document.getElementById('role-switch');
+    const txt = document.getElementById('role-text');
+    if (!sw || !txt) return;
+    sw.classList.remove('sensei', 'student');
+    if (currentRole === 'sensei') {
+        sw.classList.add('sensei');
+        txt.textContent = T('roleSensei', null, '老师');
+    } else {
+        sw.classList.add('student');
+        txt.textContent = T('roleStudent', null, '学生');
+    }
+    refreshMoreTilesForRole();
+}
+
+// 角色变化时更新更多栏：
+// - 「回复框 / 好感故事框」只有老师可以发送（学生身份下置灰）；
+// - 「表情差分」只有学生可以发送（学生身份下才出现入口）。
+function refreshMoreTilesForRole() {
+    const tiles = document.getElementById('more-tiles');
+    if (!tiles) return;
+    const isSensei = currentRole === 'sensei';
+
+    ['reply', 'story'].forEach(action => {
+        const tile = tiles.querySelector('.more-tile[data-action="' + action + '"]');
+        if (!tile) return;
+        tile.classList.toggle('disabled', !isSensei);
+        tile.setAttribute('aria-disabled', String(!isSensei));
+        tile.title = !isSensei
+            ? T('onlySenseiTip', null, '只有老师可以发送')
+            : T(action === 'reply' ? 'moreReply' : 'moreStory', null, action === 'reply' ? '回复框' : '好感故事');
+    });
+
+    let diffTile = tiles.querySelector('.more-tile[data-action="diff"]');
+    if (isSensei) {
+        if (diffTile) diffTile.remove();
+        return;
+    }
+    if (diffTile) return;
+
+    diffTile = document.createElement('button');
+    diffTile.type = 'button';
+    diffTile.className = 'more-tile';
+    diffTile.dataset.action = 'diff';
+    diffTile.title = T('moreDiff', null, '表情差分');
+    diffTile.innerHTML = `<span class="more-tile-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.5" cy="12" r="7.4" fill="none" stroke="#7a8aa0" stroke-width="1.7"/>
+            <circle cx="8" cy="10" r="1" fill="#7a8aa0"/>
+            <circle cx="13" cy="10" r="1" fill="#7a8aa0"/>
+            <path d="M7.6 13.9c.9 1.5 2.3 2.3 3.9 2.3s3-.8 3.9-2.3" fill="none" stroke="#7a8aa0" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M19 3l.7 2.1 2.1.7-2.1.7L19 8.6l-.7-2.1-2.1-.7 2.1-.7L19 3Z" fill="#e8899c"/>
+        </svg>
+    </span><span class="more-tile-label">${escapeHtml(T('moreDiff', null, '表情差分'))}</span>`;
+    diffTile.addEventListener('click', () => onMoreAction('diff'));
+    const emojiTile = tiles.querySelector('.more-tile[data-action="emoji"]');
+    if (emojiTile && emojiTile.nextSibling) tiles.insertBefore(diffTile, emojiTile.nextSibling);
+    else tiles.appendChild(diffTile);
+}
+
+/* ================= 发送 / 追加 ================= */
+
+function commitSendText(text, append) {
+    if (!currentStudentId) return;
+    const boxes = chatBoxes();
+    if (append && boxes.length) {
+        const box = boxes[boxes.length - 1];
+        box.items.push(newItem('text', { text: text }));
+        box.time = now();
+    } else {
+        const box = emptyBox(currentRole);
+        box.items.push(newItem('text', { text: text }));
+        boxes.push(box);
+    }
+    saveChats();
+    renderChat();
+}
+
+function sendMessage(mode) {
+    if (!currentStudentId || playback) return;
+    const input = document.getElementById('chat-input');
+    const text = input.value.trim();
+    if (!text) return;
+    closeMorePanel();
+
+    const boxes = chatBoxes();
+    const append = mode === 'append';
+
+    if (append && boxes.length) {
+        const last = boxes[boxes.length - 1];
+        if (last.role !== currentRole) {
+            const stu = currentStudent();
+            const lastLabel = last.role === 'sensei'
+                ? T('roleSensei', null, '老师')
+                : (stu ? stu.shortName : T('roleStudent', null, '学生'));
+            const curLabel = currentRole === 'sensei'
+                ? T('roleSensei', null, '老师')
+                : (stu ? stu.shortName : T('roleStudent', null, '学生'));
+            showModal(T('appendMismatchTitle', null, '发送者不一致'),
+                `<div style="font-size:13px;color:#666;line-height:1.8;text-align:left;">
+                    ${escapeHtml(T('appendMismatchBody', { last: lastLabel, cur: curLabel },
+                        '上一个信息盒子来自 {last}，当前身份是 {cur}。要怎么做？'))}
+                </div>`, [
+                    {
+                        text: T('appendNewBox', null, '新建盒子'), class: 'cancel',
+                        onClick: () => {
+                            closeModal();
+                            input.value = '';
+                            input.style.height = 'auto';
+                            commitSendText(text, false);
+                        }
+                    },
+                    {
+                        text: T('appendConvert', null, '改身份并追加'), class: 'confirm',
+                        onClick: () => {
+                            closeModal();
+                            last.role = currentRole;
+                            input.value = '';
+                            input.style.height = 'auto';
+                            commitSendText(text, true);
+                        }
+                    }
+                ]);
+            return;
+        }
+    }
+
+    input.value = '';
+    input.style.height = 'auto';
+    commitSendText(text, append && boxes.length > 0);
+}
+
+function handleKeyDown(e) {
+    // 中文/日文输入法组字过程中按回车是"确认候选词"，不能当作发送
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage('new');
+    }
+}
+
+document.getElementById('chat-input').addEventListener('input', function () {
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+});
+
+/* ================= 更多栏：表情 / 本地图片 / 回复框 / 好感故事框 ================= */
+
+function setMorePanel(open, sub) {
+    morePanelOpen = !!open;
+    const panel = document.getElementById('more-panel');
+    const btn = document.getElementById('btn-more');
+    if (!panel || !btn) return;
+    panel.classList.toggle('open', morePanelOpen);
+    btn.classList.toggle('open', morePanelOpen);
+    if (!morePanelOpen) {
+        panel.classList.remove('emoji-open');
+        return;
+    }
+    if (sub === 'emoji') {
+        panel.classList.add('emoji-open');
+        renderEmojiGrid();
+    } else {
+        panel.classList.remove('emoji-open');
+    }
+}
+
+function closeMorePanel() {
+    if (morePanelOpen) setMorePanel(false);
+}
+
+function toggleMorePanel(ev) {
+    if (ev) ev.stopPropagation();
+    if (!currentStudentId || playback) return;
+    if (morePanelOpen) {
+        closeMorePanel();
+    } else {
+        setMorePanel(true);
+    }
+}
+
+function onMoreAction(action) {
+    if (!currentStudentId || playback) return;
+    const panel = document.getElementById('more-panel');
+    if (action === 'emoji') {
+        if (!panel.classList.contains('open')) {
+            setMorePanel(true, 'emoji');
+            return;
+        }
+        const opened = panel.classList.toggle('emoji-open');
+        if (opened) renderEmojiGrid();
+        return;
+    }
+    if (action === 'image') {
+        const fileInput = document.getElementById('file-image');
+        if (fileInput) fileInput.click();
+        return;
+    }
+    if (action === 'reply') {
+        if (currentRole !== 'sensei') {
+            showToast(T('onlySenseiReply', null, '「回复框」只有老师可以发送'));
+            return;
+        }
+        openReplyEditor();
+        return;
+    }
+    if (action === 'story') {
+        if (currentRole !== 'sensei') {
+            showToast(T('onlySenseiStory', null, '「好感故事框」只有老师可以发送'));
+            return;
+        }
+        sendStoryItem();
+        return;
+    }
+    if (action === 'narration1' || action === 'narration2') {
+        openNarrationEditor(action);
+        return;
+    }
+    if (action === 'diff') {
+        if (currentRole !== 'student') {
+            showToast(T('onlyStudentDiff', null, '「表情差分」只有学生可以发送'));
+            return;
+        }
+        openDiffPicker();
+        return;
+    }
+}
+
+const EMOJI_COUNT = 183;
+
+function renderEmojiGrid() {
+    const grid = document.getElementById('emoji-grid');
+    if (!grid || grid.dataset.rendered) return;
+    let html = '';
+    for (let i = 0; i < EMOJI_COUNT; i++) {
+        html += `<button class="emoji-cell" type="button" data-emoji="${i}">
+            <img src="./resources/emoji/${i}.png" alt="" loading="lazy">
+        </button>`;
+    }
+    grid.innerHTML = html;
+    grid.dataset.rendered = '1';
+}
+
+function sendEmoji(index) {
+    if (!currentStudentId || playback) return;
+    const n = Number(index);
+    if (!Number.isFinite(n) || n < 0 || n >= EMOJI_COUNT) return;
+    const box = emptyBox(currentRole);
+    box.items.push(newItem('emoji', { src: './resources/emoji/' + n + '.png' }));
+    chatBoxes().push(box);
+    saveChats();
+    renderChat();
+}
+
+function compressImage(dataUrl, maxSide, quality) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+            try {
+                let w = img.naturalWidth || img.width;
+                let h = img.naturalHeight || img.height;
+                if (!w || !h) throw new Error('图片尺寸无效');
+                const scale = Math.min(1, maxSide / Math.max(w, h));
+                w = Math.max(1, Math.round(w * scale));
+                h = Math.max(1, Math.round(h * scale));
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                resolve(canvas.toDataURL('image/jpeg', quality));
+            } catch (err) { reject(err); }
+        };
+        img.onerror = () => reject(new Error('图片解析失败'));
+        img.src = dataUrl;
+    });
+}
+
+function onLocalImage(event) {
+    const file = event.target.files && event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!/^image\//.test(file.type || '')) {
+        showToast(T('localImageInvalid', null, '请选择图片文件'));
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        compressImage(String(e.target.result), 800, 0.72).then(dataUrl => {
+            if (!currentStudentId) return;
+            const box = emptyBox(currentRole);
+            box.items.push(newItem('image', { src: dataUrl }));
+            chatBoxes().push(box);
+            saveChats();
+            renderChat();
+            closeMorePanel();
+        }).catch(err => {
+            console.error('图片处理失败：', err);
+            showToast(T('localImageFail', null, '图片处理失败'));
+        });
+    };
+    reader.onerror = () => showToast(T('localImageFail', null, '图片读取失败'));
+    reader.readAsDataURL(file);
+}
+
+function sendSpecialItem(type, data) {
+    if (!currentStudentId) return;
+    const box = emptyBox(currentRole);
+    box.items.push(newItem(type, data));
+    chatBoxes().push(box);
+    saveChats();
+    renderChat();
+}
+
+function openReplyEditor(boxId, itemId) {
+    const editing = !!(boxId && itemId);
+    let box = null, item = null;
+    if (editing) {
+        box = findBox(boxId);
+        item = box ? findItem(box, itemId) : null;
+        if (!box || !item) return;
+    }
+
+    // 需求：打开回复框编辑器时默认是空白的，不再预填示例选项
+    let options = editing ? getReplyOptions(item).slice() : [''];
+    if (!options.length) options = [''];
+
+    const renderRows = list => list.map((text, i) => `
+        <div class="reply-option-row" data-row="${i}">
+            <span class="reply-option-index">${i + 1}</span>
+            <input type="text" class="form-input reply-option-input" maxlength="80"
+                   value="${escapeHtml(text)}" placeholder="${escapeHtml(T('replyOptionPlaceholder', null, '输入一个回复选项…'))}">
+            <button type="button" class="box-edit-op danger" data-remove-option="${i}">${escapeHtml(T('itemDelete', null, '删除'))}</button>
+        </div>
+    `).join('');
+
+    const bodyHtml = () => `
+        <div class="form-field">
+            <label class="form-label">${escapeHtml(T('replyOptionsLabel', null, '回复选项（可添加多个）'))}</label>
+            <div class="reply-option-editor" id="reply-option-editor">${renderRows(options)}</div>
+            <button type="button" class="box-action-btn" id="reply-add-option" style="width:100%;margin-top:8px;">${escapeHtml(T('replyAddOption', null, '＋ 添加选项'))}</button>
+        </div>
+        <div class="setting-hint">${escapeHtml(T('replyOptionsHint', null, '玩家点击其中一个选项后，该选项会作为消息发出；播放模式中必须选择后才能继续。'))}</div>
+    `;
+
+    showModal(editing ? T('replyEditTitle', null, '编辑回复框') : T('replySendTitle', null, '发送回复框'), bodyHtml(), [
+        { text: T('manageCancel', null, '取消'), class: 'cancel', onClick: closeModal },
+        {
+            text: editing ? T('editSave', null, '保存') : T('sendBtn', null, '发送'),
+            class: 'confirm',
+            onClick: () => {
+                const inputs = Array.from(document.querySelectorAll('#reply-option-editor .reply-option-input'));
+                const values = inputs.map(el => el.value.trim()).filter(Boolean);
+                if (!values.length) {
+                    showToast(T('replyEmpty', null, '至少填写一个回复选项'));
+                    return;
+                }
+                closeModal();
+                if (editing) {
+                    box = findBox(boxId);
+                    item = box ? findItem(box, itemId) : null;
+                    if (!item) return;
+                    item.options = values;
+                    item.title = T('replyTitle', null, '回复');
+                    delete item.text;
+                    box.time = now();
+                    saveChats();
+                    renderChat();
+                } else {
+                    const newBox = emptyBox(currentRole);
+                    newBox.items.push(newItem('reply', { options: values }));
+                    chatBoxes().push(newBox);
+                    saveChats();
+                    renderChat();
+                    closeMorePanel();
+                }
+            }
+        }
+    ]);
+
+    const body = document.getElementById('modal-body');
+    body.addEventListener('click', e => {
+        const remove = e.target.closest('[data-remove-option]');
+        if (remove) {
+            const current = Array.from(body.querySelectorAll('.reply-option-input')).map(el => el.value);
+            if (current.length <= 1) {
+                showToast(T('replyAtLeastOne', null, '至少保留一个回复选项'));
+                return;
+            }
+            current.splice(Number(remove.dataset.removeOption), 1);
+            options = current;
+            document.getElementById('reply-option-editor').innerHTML = renderRows(options);
+            return;
+        }
+        if (e.target.closest('#reply-add-option')) {
+            const current = Array.from(body.querySelectorAll('.reply-option-input')).map(el => el.value);
+            if (current.length >= 6) {
+                showToast(T('replyMaxOptions', null, '最多添加 6 个选项'));
+                return;
+            }
+            current.push('');
+            options = current;
+            document.getElementById('reply-option-editor').innerHTML = renderRows(options);
+            const inputs = body.querySelectorAll('.reply-option-input');
+            if (inputs.length) inputs[inputs.length - 1].focus();
+        }
+    });
+}
+
+// 好感故事框：标题与按钮文案固定，不允许编辑；直接发送
+function sendStoryItem() {
+    if (!currentStudentId) return;
+    if (currentRole !== 'sensei') {
+        showToast(T('onlySenseiStory', null, '「好感故事框」只有老师可以发送'));
+        return;
+    }
+    const box = emptyBox('sensei');
+    box.items.push(newItem('story', { text: storyButtonText() }));
+    chatBoxes().push(box);
+    saveChats();
+    renderChat();
+    closeMorePanel();
+}
+
+// 旁白1 / 旁白2：居中显示的说明文字（旁白1 淡灰小字，旁白2 灰底黑字）
+function openNarrationEditor(type, boxId, itemId) {
+    if (!currentStudentId) return;
+    const isType2 = type === 'narration2';
+    const editing = !!(boxId && itemId);
+    let item = null;
+    if (editing) {
+        const box = findBox(boxId);
+        item = box ? findItem(box, itemId) : null;
+        if (!box || !item) return;
+    }
+
+    const titleKey = isType2
+        ? (editing ? 'narrationEditTitle2' : 'narrationSendTitle2')
+        : (editing ? 'narrationEditTitle1' : 'narrationSendTitle1');
+    const title = T(titleKey, null, (editing ? '编辑' : '发送') + (isType2 ? '旁白2' : '旁白1'));
+    const hint = isType2
+        ? T('narrationHint2', null, '旁白2：居中灰底黑字，适合系统提示、时间说明等。')
+        : T('narrationHint1', null, '旁白1：居中淡灰色小字，适合场景或心理描写。');
+    const placeholder = T('narrationPlaceholder', null, '输入旁白内容…');
+
+    showModal(title, `
+        <div class="form-field">
+            <label class="form-label">${escapeHtml(T('narrationContentLabel', null, '旁白内容'))}</label>
+            <textarea class="modal-input" id="narration-text-input" maxlength="300" placeholder="${escapeHtml(placeholder)}">${escapeHtml(editing ? (item.text || '') : '')}</textarea>
+        </div>
+        <div class="setting-hint">${escapeHtml(hint)}</div>
+    `, [
+        {
+            text: T('manageCancel', null, '取消'), class: 'cancel',
+            onClick: editing ? () => openBoxEditor(boxId) : closeModal
+        },
+        {
+            text: editing ? T('editSave', null, '保存') : T('sendBtn', null, '发送'),
+            class: 'confirm',
+            onClick: () => {
+                const el = document.getElementById('narration-text-input');
+                const val = el ? el.value.trim() : '';
+                if (!val) { showToast(T('narrationEmpty', null, '内容不能为空')); return; }
+                if (editing) {
+                    const realBox = findBox(boxId);
+                    const realItem = realBox ? findItem(realBox, itemId) : null;
+                    if (!realItem) { closeModal(); return; }
+                    realItem.text = val;
+                    realBox.time = now();
+                    saveChats();
+                    renderChat();
+                    closeModal();
+                } else {
+                    const newBox = emptyBox('sensei');
+                    newBox.items.push(newItem(type, { text: val }));
+                    chatBoxes().push(newBox);
+                    saveChats();
+                    renderChat();
+                    closeModal();
+                    closeMorePanel();
+                }
+            }
+        }
+    ]);
+    setTimeout(() => focusFormInput('narration-text-input'), 100);
+}
+
+/* ================= 表情差分（仅学生身份可发送，图片来自 students.json 的 gallery） ================= */
+
+function openDiffPicker() {
+    if (!currentStudentId) return;
+    if (currentRole !== 'student') {
+        showToast(T('onlyStudentDiff', null, '「表情差分」只有学生可以发送'));
+        return;
+    }
+    const stu = currentStudent();
+    const groups = (stu && Array.isArray(stu.gallery)) ? stu.gallery : [];
+    if (!groups.length) {
+        showToast(T('noDiff', null, '该学生暂无表情差分'));
+        return;
+    }
+    let active = 0;
+
+    const renderBody = () => {
+        const group = groups[active];
+        const chips = groups.map((g, i) =>
+            `<button type="button" class="diff-chip${i === active ? ' active' : ''}" data-index="${i}">${escapeHtml(g.title)}</button>`
+        ).join('');
+        const cells = group.images.map(src =>
+            `<button type="button" class="diff-cell" data-src="${escapeHtml(src)}">
+                <img src="${escapeHtml(src)}" data-fallback="${escapeHtml(brokenImage())}"
+                     referrerpolicy="no-referrer" alt="" loading="lazy">
+            </button>`
+        ).join('');
+        return `<div class="diff-chips">${chips}</div><div class="diff-grid">${cells}</div>`;
+    };
+
+    showModal(T('diffTitle', { name: stu.displayName }, '表情差分 · {name}'), renderBody(), [
+        { text: T('closeBtn', null, '关闭'), class: 'confirm', onClick: closeModal }
+    ]);
+
+    const body = document.getElementById('modal-body');
+    const bind = () => {
+        body.querySelectorAll('.diff-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                active = Number(chip.dataset.index) || 0;
+                body.innerHTML = renderBody();
+                bind();
+            });
+        });
+        body.querySelectorAll('.diff-cell').forEach(cell => {
+            cell.addEventListener('click', () => {
+                const src = cell.dataset.src;
+                if (!src) return;
+                closeModal();
+                sendDiffImage(src);
+            });
+        });
+    };
+    bind();
+}
+
+function sendDiffImage(src) {
+    if (!currentStudentId || currentRole !== 'student') return;
+    const box = emptyBox('student');
+    box.items.push(newItem('image', { src: src }));
+    chatBoxes().push(box);
+    saveChats();
+    renderChat();
+    closeMorePanel();
+}
+
+function focusFormInput(id) {
+    if (!modalOverlay.classList.contains('active')) return;
+    const el = document.getElementById(id);
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+}
+
+/* ================= 长按信息盒子：编辑面板 ================= */
+
+function findBox(boxId) {
+    return chatBoxes().find(b => b.id === boxId) || null;
+}
+
+function findItem(box, itemId) {
+    return box ? (box.items.find(it => it.id === itemId) || null) : null;
+}
+
+function chooseReplyOption(btn) {
+    const boxEl = btn.closest('.msg-box[data-box-id]');
+    const itemEl = btn.closest('.msg-item[data-item-id]');
+    if (!boxEl || !itemEl) return;
+    const boxId = boxEl.dataset.boxId;
+    const itemId = itemEl.dataset.itemId;
+    const index = Number(btn.dataset.optionIndex) || 0;
+
+    if (playback) {
+        resolvePlaybackReply(boxId, itemId, index);
+        return;
+    }
+
+    // 需求：非播放模式不允许点击回复框。回复框只在播放模式里选择，
+    // 否则会把回复选择框永久替换成一条消息，破坏原始聊天数据。
+    showToast(T('replyPlayOnly', null, '回复框只能在播放模式中选择'));
+}
+
+function openBoxEditor(boxId) {
+    if (!currentStudentId || playback) return;
+    const boxes = chatBoxes();
+    const idx = boxes.findIndex(b => b.id === boxId);
+    if (idx < 0) return;
+    const box = boxes[idx];
+    const stu = currentStudent();
+    const isSensei = box.role === 'sensei';
+    const senderName = isSensei
+        ? T('roleSensei', null, '老师')
+        : (stu ? stu.displayName : T('roleStudent', null, '学生'));
+
+    // 「与上一个信息盒子合并」：只有存在上一个盒子、且发送者相同才可用
+    const prevBox = idx > 0 ? boxes[idx - 1] : null;
+    const canMerge = !!(prevBox && prevBox.role === box.role);
+    const mergeDisabled = canMerge ? '' : 'disabled';
+    const mergeTitle = canMerge
+        ? T('boxMergePrev', null, '与上一个信息盒子合并')
+        : (idx === 0
+            ? T('boxMergeFirst', null, '这是第一个信息盒子，没有可合并的上一个')
+            : T('boxMergeRole', null, '上一个信息盒子发送者不同，无法合并'));
+
+    const itemsHtml = box.items.map((it, i) => `
+        <div class="box-edit-row" data-item-id="${escapeHtml(it.id)}">
+            <input type="checkbox" class="box-edit-check" data-index="${i}" title="${escapeHtml(T('boxSplitSelect', null, '勾选后可独立为新的信息盒子'))}">
+            <span class="box-edit-type">${escapeHtml(itemTypeLabel(it.type))}</span>
+            <span class="box-edit-preview">${escapeHtml(itemPreview(it))}</span>
+            ${canEditItem(it.type)
+                ? `<button class="box-edit-op" type="button" data-op="edit" data-index="${i}">${escapeHtml(T('itemEdit', null, '编辑'))}</button>`
+                : ''}
+            <button class="box-edit-op danger" type="button" data-op="del" data-index="${i}">${escapeHtml(T('itemDelete', null, '删除'))}</button>
+        </div>
+    `).join('');
+
+    const html = `
+        <div class="box-edit-meta">
+            ${escapeHtml(senderName)} · ${escapeHtml(T('boxItemCount', { n: box.items.length }, '共 {n} 条信息'))}
+        </div>
+        <div class="box-edit-list" id="box-edit-list">${itemsHtml}</div>
+        <div class="box-edit-hint">${escapeHtml(T('boxSplitHint', null, '勾选消息后，可把它们独立为另一个信息盒子；未勾选的消息保留在原盒子'))}</div>
+        <div class="box-edit-actions">
+            <button class="box-action-btn" type="button" data-action="append">＋ ${escapeHtml(T('boxAppend', null, '追加信息'))}</button>
+            <button class="box-action-btn" type="button" data-action="sender">${escapeHtml(T('boxChangeSender', null, '更换发送者'))}</button>
+            <button class="box-action-btn" type="button" data-action="up" ${idx === 0 ? 'disabled' : ''}>↑ ${escapeHtml(T('boxMoveUp', null, '上移'))}</button>
+            <button class="box-action-btn" type="button" data-action="down" ${idx === boxes.length - 1 ? 'disabled' : ''}>↓ ${escapeHtml(T('boxMoveDown', null, '下移'))}</button>
+            <button class="box-action-btn" type="button" data-action="split" style="grid-column:1 / -1;" disabled>${escapeHtml(T('boxSplit', null, '独立为一个信息盒子'))}</button>
+            <button class="box-action-btn" type="button" data-action="merge" style="grid-column:1 / -1;" ${mergeDisabled} title="${escapeHtml(mergeTitle)}">${escapeHtml(T('boxMergePrev', null, '与上一个信息盒子合并'))}</button>
+            <button class="box-action-btn danger" type="button" data-action="delete" style="grid-column:1 / -1;">${escapeHtml(T('boxDelete', null, '删除信息盒子'))}</button>
+        </div>`;
+
+    showModal(T('boxEditTitle', null, '信息盒子'), html, [
+        { text: T('closeBtn', null, '关闭'), class: 'confirm', onClick: closeModal }
+    ]);
+
+    const body = document.getElementById('modal-body');
+    body.querySelectorAll('[data-op]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const i = Number(btn.dataset.index);
+            const it = box.items[i];
+            if (!it) return;
+            if (btn.dataset.op === 'edit') {
+                if (it.type === 'reply') openReplyEditor(box.id, it.id);
+                else if (it.type === 'narration1' || it.type === 'narration2') openNarrationEditor(it.type, box.id, it.id);
+                else openTextItemEditor(box.id, it.id);
+            } else {
+                confirmModal(T('itemDeleteTitle', null, '删除信息'),
+                    escapeHtml(T('itemDeleteConfirm', null, '确定删除这条信息吗？')),
+                    () => {
+                        const realBox = findBox(box.id);
+                        if (!realBox) { closeModal(); return; }
+                        const at = realBox.items.findIndex(x => x.id === it.id);
+                        if (at >= 0) realBox.items.splice(at, 1);
+                        if (!realBox.items.length) {
+                            const arr = chatBoxes();
+                            const bi = arr.findIndex(b => b.id === realBox.id);
+                            if (bi >= 0) arr.splice(bi, 1);
+                            saveChats();
+                            renderChat();
+                            closeModal();
+                            return;
+                        }
+                        realBox.time = now();
+                        saveChats();
+                        renderChat();
+                        openBoxEditor(realBox.id);
+                    });
+            }
+        });
+    });
+    // 多选消息 → 启用「独立为一个信息盒子」
+    const splitBtn = body.querySelector('[data-action="split"]');
+    const splitChecks = Array.from(body.querySelectorAll('.box-edit-check'));
+    const refreshSplit = () => {
+        if (!splitBtn) return;
+        splitBtn.disabled = !splitChecks.some(c => c.checked);
+    };
+    splitChecks.forEach(c => c.addEventListener('change', refreshSplit));
+    refreshSplit();
+
+    body.querySelectorAll('[data-action]').forEach(btn => {
+        const action = btn.dataset.action;
+        btn.addEventListener('click', () => {
+            const arr = chatBoxes();
+            const bi = arr.findIndex(b => b.id === box.id);
+            if (bi < 0) { closeModal(); return; }
+            const b = arr[bi];
+            if (action === 'append') {
+                openAppendEditor(b.id);
+            } else if (action === 'sender') {
+                b.role = b.role === 'sensei' ? 'student' : 'sensei';
+                b.time = now();
+                saveChats();
+                renderChat();
+                openBoxEditor(b.id);
+            } else if (action === 'up' && bi > 0) {
+                arr.splice(bi - 1, 0, arr.splice(bi, 1)[0]);
+                saveChats();
+                renderChat();
+                openBoxEditor(b.id);
+            } else if (action === 'down' && bi < arr.length - 1) {
+                arr.splice(bi + 1, 0, arr.splice(bi, 1)[0]);
+                saveChats();
+                renderChat();
+                openBoxEditor(b.id);
+            } else if (action === 'split') {
+                const picked = splitChecks
+                    .filter(c => c.checked)
+                    .map(c => Number(c.dataset.index))
+                    .filter(i => Number.isFinite(i) && i >= 0 && i < b.items.length)
+                    .sort((x, y) => x - y);
+                if (!picked.length) return;
+                const pickedSet = new Set(picked);
+                const kept = b.items.filter((it, i) => !pickedSet.has(i));
+                const moved = b.items.filter((it, i) => pickedSet.has(i));
+                if (!moved.length) return;
+                const newBox = { id: uid('b'), role: b.role, time: now(), items: moved };
+                arr.splice(bi + 1, 0, newBox);
+                let targetId = b.id;
+                if (!kept.length) {
+                    // 全部消息都被独立出去：不留下空盒子，新盒子占据原位置
+                    arr.splice(bi, 1);
+                    targetId = newBox.id;
+                } else {
+                    b.items = kept;
+                    b.time = now();
+                }
+                saveChats();
+                renderChat();
+                showToast(T('boxSplitDone', null, '已独立为一个信息盒子'));
+                openBoxEditor(targetId);
+            } else if (action === 'merge') {
+                if (bi <= 0) return;
+                const prev = arr[bi - 1];
+                if (!prev || prev.role !== b.role) {
+                    showToast(T('boxMergeRole', null, '上一个信息盒子发送者不同，无法合并'));
+                    return;
+                }
+                prev.items = prev.items.concat(b.items);
+                prev.time = now();
+                arr.splice(bi, 1);
+                saveChats();
+                renderChat();
+                showToast(T('boxMerged', null, '已合并到上一个信息盒子'));
+                openBoxEditor(prev.id);
+            } else if (action === 'delete') {
+                confirmModal(T('boxDeleteTitle', null, '删除信息盒子'),
+                    escapeHtml(T('boxDeleteConfirm', null, '确定删除这个信息盒子吗？')),
+                    () => {
+                        const realArr = chatBoxes();
+                        const at = realArr.findIndex(x => x.id === box.id);
+                        if (at >= 0) realArr.splice(at, 1);
+                        saveChats();
+                        renderChat();
+                        closeModal();
+                    });
+            }
+        });
+    });
+}
+
+function openTextItemEditor(boxId, itemId) {
+    const box = findBox(boxId);
+    const item = box ? findItem(box, itemId) : null;
+    if (!box || !item) return;
+    const html = `<textarea class="modal-input" id="item-text-input">${escapeHtml(item.text || '')}</textarea>`;
+    showModal(T('itemEditTitle', null, '编辑信息'), html, [
+        { text: T('manageCancel', null, '取消'), class: 'cancel', onClick: () => openBoxEditor(boxId) },
+        {
+            text: T('editSave', null, '保存'), class: 'confirm',
+            onClick: () => {
+                const val = document.getElementById('item-text-input').value.trim();
+                if (!val) { showToast(T('replyEmpty', null, '内容不能为空')); return; }
+                const realBox = findBox(boxId);
+                const realItem = realBox ? findItem(realBox, itemId) : null;
+                if (realItem) {
+                    realItem.text = val;
+                    realBox.time = now();
+                    saveChats();
+                    renderChat();
+                }
+                closeModal();
+            }
+        }
+    ]);
+    setTimeout(() => focusFormInput('item-text-input'), 100);
+}
+
+function openAppendEditor(boxId) {
+    const box = findBox(boxId);
+    if (!box) return;
+    const html = `<textarea class="modal-input" id="append-text-input" placeholder="${escapeHtml(T('chatPlaceholder', null, '输入消息或图片链接...'))}"></textarea>`;
+    showModal(T('boxAppend', null, '追加信息'), html, [
+        { text: T('manageCancel', null, '取消'), class: 'cancel', onClick: () => openBoxEditor(boxId) },
+        {
+            text: T('boxAppendConfirm', null, '追加'), class: 'confirm',
+            onClick: () => {
+                const val = document.getElementById('append-text-input').value.trim();
+                if (!val) { showToast(T('replyEmpty', null, '内容不能为空')); return; }
+                const realBox = findBox(boxId);
+                if (realBox) {
+                    realBox.items.push(newItem('text', { text: val }));
+                    realBox.time = now();
+                    saveChats();
+                    renderChat();
+                }
+                closeModal();
+            }
+        }
+    ]);
+    setTimeout(() => focusFormInput('append-text-input'), 100);
+}
+
+/* ================= 播放（打字动画） ================= */
+
+function updatePlaybackProgress() {
+    const el = document.getElementById('playback-progress');
+    if (!el || !playback) return;
+    if (playback.waitingReply) {
+        el.textContent = T('playSelectReply', null, '请选择一个回复以继续');
+        return;
+    }
+    const total = playback.boxes.length;
+    const current = Math.min(playback.boxIndex + 1, total);
+    el.textContent = T('playbackProgress', { current: current, total: total }, '播放中 {current}/{total}');
+}
+
+function resetPlayButton() {
+    const btn = document.getElementById('btn-play');
+    const txt = document.getElementById('btn-play-text');
+    if (btn) btn.classList.remove('playing');
+    if (txt) txt.textContent = T('playBtn', null, '播放');
+    const bar = document.getElementById('playback-bar');
+    if (bar) bar.classList.add('hidden');
+    const area = document.getElementById('chat-input-area');
+    if (area) area.classList.remove('disabled');
+    const content = document.getElementById('chat-content');
+    if (content) content.classList.remove('playing');
+    const input = document.getElementById('chat-input');
+    if (input) input.disabled = false;
+    ['send-btn', 'append-btn', 'btn-more'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = false;
+    });
+}
+
+function typingBoxHtml() {
+    const stu = currentStudent();
+    const name = stu ? stu.displayName : '';
+    const avatar = stu ? (stu.avatar || fallbackAvatar(stu.displayName)) : '';
+    return `<div class="msg-box student typing-box" style="--typing-dur:${settings.animationTime}ms">
+        <img class="box-avatar" src="${escapeHtml(avatar)}" referrerpolicy="no-referrer" alt="">
+        <div class="box-body">
+            <div class="box-name">${escapeHtml(name)}</div>
+            <div class="box-items">
+                <div class="msg-bubble typing-bubble">
+                    <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+                </div>
+            </div>
+        </div>
+    </div>`;
+}
+
+function startPlayback() {
+    if (!currentStudentId || playback) return;
+    const boxes = chatBoxes();
+    if (!boxes.length) {
+        showToast(T('playEmpty', null, '还没有聊天内容可以播放'));
+        return;
+    }
+    closeMorePanel();
+    playback = { boxes: copyBoxes(boxes), boxIndex: 0, itemIndex: 0, timer: null, boxEl: null };
+
+    const container = document.getElementById('chat-content');
+    container.innerHTML = '';
+    container.classList.add('playing');
+    document.getElementById('playback-bar').classList.remove('hidden');
+    document.getElementById('btn-play').classList.add('playing');
+    document.getElementById('btn-play-text').textContent = T('playStopBtn', null, '停止');
+    document.getElementById('chat-input-area').classList.add('disabled');
+    document.getElementById('chat-input').disabled = true;
+    document.getElementById('send-btn').disabled = true;
+    document.getElementById('append-btn').disabled = true;
+    document.getElementById('btn-more').disabled = true;
+    updatePlaybackProgress();
+    playbackNext();
+}
+
+function copyBoxes(boxes) {
+    return boxes.map(b => ({
+        id: b.id,
+        role: b.role,
+        time: b.time,
+        items: b.items.map(it => Object.assign({}, it))
+    }));
+}
+
+function ensurePlaybackBox(box) {
+    const pb = playback;
+    if (pb && pb.boxEl && pb.boxEl.isConnected) return pb.boxEl;
+    const container = document.getElementById('chat-content');
+    const stu = currentStudent();
+    const isSensei = box.role === 'sensei';
+    const studentName = stu ? stu.displayName : '';
+    const avatar = stu ? (stu.avatar || fallbackAvatar(stu.displayName)) : fallbackAvatar('?');
+    const avatarHtml = isSensei ? '' :
+        `<img class="box-avatar" src="${escapeHtml(avatar)}" data-fallback="${escapeHtml(fallbackAvatar(studentName || '?'))}" referrerpolicy="no-referrer" alt="">`;
+    const nameHtml = isSensei ? '' : `<div class="box-name">${escapeHtml(studentName)}</div>`;
+    const hasCard = (box.items || []).some(it => isCenterItemType(it.type));
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `<div class="msg-box ${isSensei ? 'sensei' : 'student'}${hasCard ? ' card-box' : ''}" data-box-id="${escapeHtml(box.id)}">
+        ${avatarHtml}
+        <div class="box-body">
+            ${nameHtml}
+            <div class="box-items"></div>
+        </div>
+    </div>`;
+    const el = wrap.firstElementChild;
+    container.appendChild(el);
+    if (pb) pb.boxEl = el;
+    return el;
+}
+
+function playbackAppendItem(box, item) {
+    const boxEl = ensurePlaybackBox(box);
+    const itemsEl = boxEl.querySelector('.box-items');
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `<div class="msg-item" data-item-id="${escapeHtml(item.id)}">${itemHtml(item)}</div>`;
+    itemsEl.appendChild(wrap.firstElementChild);
+    scrollChatToBottom(document.getElementById('chat-content'));
+}
+
+// 学生消息前的打字动画：每条学生消息播放一次，一次动画周期内完成
+function playbackShowTyping(standalone) {
+    const container = document.getElementById('chat-content');
+    if (standalone) {
+        const old = container.querySelector('.typing-box');
+        if (old) old.remove();
+        const wrap = document.createElement('div');
+        wrap.innerHTML = typingBoxHtml();
+        container.appendChild(wrap.firstElementChild);
+    } else if (playback && playback.boxEl && playback.boxEl.isConnected) {
+        const itemsEl = playback.boxEl.querySelector('.box-items');
+        const old = itemsEl.querySelector('.typing-item');
+        if (old) old.remove();
+        const wrap = document.createElement('div');
+        wrap.innerHTML = `<div class="msg-item typing-item">
+            <div class="msg-bubble typing-bubble" style="--typing-dur:${settings.animationTime}ms">
+                <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+            </div>
+        </div>`;
+        itemsEl.appendChild(wrap.firstElementChild);
+    }
+    scrollChatToBottom(container);
+}
+
+function removePlaybackTyping() {
+    const container = document.getElementById('chat-content');
+    if (!container) return;
+    const standalone = container.querySelector('.typing-box');
+    if (standalone) standalone.remove();
+    container.querySelectorAll('.typing-item').forEach(el => el.remove());
+}
+
+function playbackNext() {
+    if (!playback) return;
+    const pb = playback;
+    if (pb.boxIndex >= pb.boxes.length) {
+        finishPlayback();
+        return;
+    }
+    const box = pb.boxes[pb.boxIndex];
+    updatePlaybackProgress();
+
+    // 每个盒子里的每一条信息都逐条播放
+    const item = box.items[pb.itemIndex];
+    if (!item) {
+        pb.boxIndex++;
+        pb.itemIndex = 0;
+        pb.boxEl = null;
+        if (pb.boxIndex >= pb.boxes.length) { finishPlayback(); return; }
+        updatePlaybackProgress();
+        pb.timer = setTimeout(playbackNext, 360);
+        return;
+    }
+
+    const isFirst = pb.itemIndex === 0;
+
+    // 回复框需要用户选择一个选项后才能继续播放
+    if (item.type === 'reply') {
+        removePlaybackTyping();
+        playbackAppendItem(box, item);
+        pb.waitingReply = { boxId: box.id, itemId: item.id };
+        updatePlaybackProgress();
+        return;
+    }
+
+    const advance = () => {
+        if (!playback) return;
+        pb.itemIndex++;
+        if (pb.itemIndex >= box.items.length) {
+            pb.boxIndex++;
+            pb.itemIndex = 0;
+            pb.boxEl = null;
+            if (pb.boxIndex >= pb.boxes.length) {
+                // 留一点时间让最后一条信息完整出现，再恢复完整聊天
+                pb.timer = setTimeout(finishPlayback, 260);
+                return;
+            }
+            updatePlaybackProgress();
+            pb.timer = setTimeout(playbackNext, 360);
+        } else {
+            pb.timer = setTimeout(playbackNext, 300);
+        }
+    };
+
+    if (box.role === 'student') {
+        playbackShowTyping(isFirst);
+        pb.timer = setTimeout(() => {
+            if (!playback) return;
+            removePlaybackTyping();
+            playbackAppendItem(box, item);
+            advance();
+        }, settings.animationTime);
+    } else {
+        playbackAppendItem(box, item);
+        advance();
+    }
+}
+
+function resolvePlaybackReply(boxId, itemId, optionIndex) {
+    if (!playback || !playback.waitingReply) return;
+    const pb = playback;
+    const pBox = pb.boxes.find(b => b.id === boxId);
+    const pItem = pBox ? pBox.items.find(it => it.id === itemId) : null;
+    if (!pBox || !pItem) return;
+    const options = getReplyOptions(pItem);
+    const text = options[optionIndex];
+    if (!text) return;
+
+    // 只在播放副本里把回复框替换成消息；绝不写回真实聊天数据。
+    // 播放结束/停止后 renderChat 会用原始数据重新渲染，回复框恢复原样。
+    pItem.type = 'text';
+    pItem.text = text;
+    delete pItem.options;
+
+    // 播放视图里把回复选择框替换成普通消息气泡
+    const container = document.getElementById('chat-content');
+    const itemEls = container.querySelectorAll('.msg-item[data-item-id]');
+    for (let i = 0; i < itemEls.length; i++) {
+        if (itemEls[i].dataset.itemId === itemId) {
+            itemEls[i].innerHTML = itemHtml(pItem);
+            break;
+        }
+    }
+    // 回复选择框变成普通消息后，取消整盒居中（改回普通的左右对齐）
+    if (!pBox.items.some(it => isCenterItemType(it.type))) {
+        const boxEls = container.querySelectorAll('.msg-box[data-box-id]');
+        for (let i = 0; i < boxEls.length; i++) {
+            if (boxEls[i].dataset.boxId === boxId) { boxEls[i].classList.remove('card-box'); break; }
+        }
+    }
+
+    pb.waitingReply = null;
+    pb.itemIndex++;
+    if (pb.itemIndex >= pBox.items.length) {
+        pb.boxIndex++;
+        pb.itemIndex = 0;
+        pb.boxEl = null;
+        if (pb.boxIndex >= pb.boxes.length) {
+            updatePlaybackProgress();
+            pb.timer = setTimeout(finishPlayback, 260);
+            return;
+        }
+        updatePlaybackProgress();
+        pb.timer = setTimeout(playbackNext, 360);
+    } else {
+        updatePlaybackProgress();
+        pb.timer = setTimeout(playbackNext, 320);
+    }
+}
+
+function finishPlayback() {
+    stopPlayback(false);
+}
+
+function stopPlayback(silent) {
+    if (playback) {
+        if (playback.timer) clearTimeout(playback.timer);
+        playback = null;
+    }
+    removePlaybackTyping();
+    resetPlayButton();
+    if (!silent) renderChat();
+}
+
+function togglePlayback() {
+    if (playback) {
+        stopPlayback(false);
+    } else {
+        startPlayback();
+    }
+}
+
+/* ================= 截图 ================= */
+
+function screenshotFilename() {
+    return 'momotalk_chat_' + timestampForFile(new Date()) + '.png';
+}
+
+function prepareBoxesForScreenshot(boxes) {
+    const stu = currentStudent();
+    const name = stu ? stu.displayName : '';
+    return copyBoxes(boxes).map(b => ({
+        id: b.id,
+        role: b.role,
+        time: b.time,
+        items: b.items.map(it => {
+            if (it.type === 'story') {
+                return Object.assign({}, it, {
+                    title: T('storyTitle', null, '好感故事'),
+                    text: T('storyDefaultBtn', { name: name }, '进入{name}的好感故事')
+                });
+            }
+            if (it.type === 'reply') {
+                return Object.assign({}, it, {
+                    title: T('replyTitle', null, '回复'),
+                    options: getReplyOptions(it)
+                });
+            }
+            return it;
+        })
+    }));
+}
+
+function screenshotImageProxy() {
+    // 可选：远程图片（学生头像等）没有 CORS 头，canvas 直连加载会失败，
+    // 通过图片代理转成带 CORS 的地址才能在截图里画出来。配置在
+    // running_datas.json 的 screenshot.imageProxy（{url} 为占位符，留空则关闭）。
+    const sc = CONFIG.screenshot || {};
+    return typeof sc.imageProxy === 'string' ? sc.imageProxy.trim() : '';
+}
+
+function takeScreenshot() {
+    if (!currentStudentId) return;
+    if (playback) stopPlayback(false);
+    const stu = currentStudent();
+    if (!stu) return;
+    const boxes = chatBoxes();
+    if (!boxes.length) {
+        showToast(T('playEmpty', null, '还没有聊天内容可以截图'));
+        return;
+    }
+    if (!window.ChatScreenshot || typeof window.ChatScreenshot.generate !== 'function') {
+        showToast(T('screenshotUnavailable', null, '截图模块未加载，请检查 resources/chat_screenshot.js'));
+        return;
+    }
+    const content = document.getElementById('chat-content');
+    const width = Math.max(300, Math.min(460, (content ? content.clientWidth : 360)));
+    showModal(T('screenshotTitle', null, '聊天截图'),
+        `<div class="screenshot-loading"><div class="spinner"></div><span>${escapeHtml(T('screenshotCreating', null, '正在生成截图…'))}</span></div>`, []);
+
+    window.ChatScreenshot.generate({
+        boxes: prepareBoxesForScreenshot(boxes),
+        student: { name: stu.displayName, avatar: stu.avatar || fallbackAvatar(stu.displayName) },
+        width: width,
+        dpr: 2,
+        imageProxy: screenshotImageProxy(),
+        texts: {
+            reply: T('replyTitle', null, '回复'),
+            story: T('storyTitle', null, '好感故事'),
+            imageFail: T('imageLoadFail', null, '图片加载失败')
+        }
+    }).then(res => {
+        const canvas = res && res.canvas ? res.canvas : res;
+        if (!canvas || typeof canvas.toDataURL !== 'function') throw new Error('截图模块返回格式错误');
+        const dataUrl = canvas.toDataURL('image/png');
+        const html = `<div class="screenshot-wrap"><img id="screenshot-preview-img" src="${dataUrl}" alt=""></div>`;
+        showModal(T('screenshotTitle', null, '聊天截图'), html, [
+            {
+                text: T('screenshotSave', null, '保存图片'), class: 'confirm',
+                onClick: () => { downloadDataUrl(dataUrl, screenshotFilename()); closeModal(); }
+            },
+            { text: T('closeBtn', null, '关闭'), class: 'cancel', onClick: closeModal }
+        ]);
+    }).catch(err => {
+        console.error('截图失败：', err);
+        showModal(T('screenshotFailTitle', null, '截图失败'),
+            `<div style="font-size:13px;color:#666;line-height:1.7;text-align:center;word-break:break-all;">
+                ${escapeHtml(err && err.message ? err.message : String(err))}
+            </div>`, [{ text: T('notReadyOk', null, '知道了'), class: 'confirm', onClick: closeModal }]);
+    });
+}
+
+/* ================= 通用 UI 工具 ================= */
+
+let toastTimer = null;
+
+function showToast(msg) {
+    let el = document.getElementById('app-toast');
+    if (!el) {
+        el = document.createElement('div');
+        el.id = 'app-toast';
+        el.className = 'toast';
+        document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    requestAnimationFrame(() => el.classList.add('show'));
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
+}
+
+function confirmModal(title, bodyHtml, onConfirm) {
+    showModal(title, `<div style="font-size:13px;color:#666;line-height:1.8;text-align:center;">${bodyHtml}</div>`, [
+        { text: T('manageCancel', null, '取消'), class: 'cancel', onClick: closeModal },
+        {
+            text: T('confirmDeleteBtn', null, '删除'), class: 'danger',
+            onClick: () => { closeModal(); onConfirm(); }
+        }
+    ]);
+}
+
+function openImagePreview(src) {
+    if (!src) return;
+    showModal(T('imagePreviewTitle', null, '查看图片'),
+        `<div class="screenshot-wrap" style="background:#f4f6f8;"><img src="${escapeHtml(src)}" alt=""></div>`,
+        [{ text: T('closeBtn', null, '关闭'), class: 'confirm', onClick: closeModal }]);
+}
+
+function timestampForFile(d) {
+    const p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' +
+        p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+}
+
+function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function downloadDataUrl(dataUrl, filename) {
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+
+function autoBackup() {
+    if (!settings.autoBackup) return;
+    if (!myStudents.length && !Object.keys(chats).length) return;
+    try {
+        const data = buildExportData();
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        downloadBlob(blob, 'momotalk_autobackup_' + timestampForFile(new Date()) + '.json');
+    } catch (e) {
+        console.error('自动备份失败：', e);
+    }
+}
+
+/* ================= 长按 / 点击绑定（一次性） ================= */
+
+function initChatInteractions() {
+    const container = document.getElementById('chat-content');
+    if (!container || container.dataset.bound) return;
+    container.dataset.bound = '1';
+
+    let press = null;
+    let pressTimer = null;
+
+    const clearPress = () => {
+        if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+        press = null;
+    };
+
+    container.addEventListener('pointerdown', e => {
+        if (playback) return;
+        if (e.button !== undefined && e.button !== 0) return;
+        if (morePanelOpen) { closeMorePanel(); return; }
+        const boxEl = e.target.closest('.msg-box[data-box-id]');
+        if (!boxEl) return;
+        clearPress();
+        longPressFired = false;
+        press = { x: e.clientX, y: e.clientY, boxId: boxEl.dataset.boxId };
+        pressTimer = setTimeout(() => {
+            pressTimer = null;
+            const id = press ? press.boxId : null;
+            press = null;
+            if (!id) return;
+            longPressFired = true;
+            openBoxEditor(id);
+        }, 550);
+    });
+
+    container.addEventListener('pointermove', e => {
+        if (!press) return;
+        const dx = e.clientX - press.x;
+        const dy = e.clientY - press.y;
+        if (dx * dx + dy * dy > 64) clearPress();
+    }, { passive: true });
+
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
+        container.addEventListener(ev, clearPress, { passive: true });
+    });
+
+    container.addEventListener('click', e => {
+        if (longPressFired) { longPressFired = false; return; }
+        const optionBtn = e.target.closest('.reply-option');
+        if (optionBtn) {
+            chooseReplyOption(optionBtn);
+            return;
+        }
+        const wrap = e.target.closest('.msg-image-wrapper');
+        if (wrap) {
+            const img = wrap.querySelector('img');
+            if (img) openImagePreview(img.getAttribute('src'));
+        }
+    });
+
+    container.addEventListener('contextmenu', e => {
+        const boxEl = e.target.closest('.msg-box[data-box-id]');
+        if (!boxEl) return;
+        e.preventDefault();
+        openBoxEditor(boxEl.dataset.boxId);
+    });
+}
+
+function initMorePanelEvents() {
+    const grid = document.getElementById('emoji-grid');
+    if (grid && !grid.dataset.bound) {
+        grid.dataset.bound = '1';
+        grid.addEventListener('click', e => {
+            const cell = e.target.closest('.emoji-cell');
+            if (!cell) return;
+            sendEmoji(cell.dataset.emoji);
+        });
+    }
+    document.addEventListener('pointerdown', e => {
+        if (!morePanelOpen) return;
+        if (e.target.closest('.chat-input-area')) return;
+        if (e.target.closest('.modal-content')) return;
+        closeMorePanel();
+    }, true);
+}
+
+/* ================= 下拉刷新 ================= */
+
+function initPullRefresh() {
+    const list = document.getElementById('contact-list');
+    if (!list || list.dataset.pullBound) return;
+    list.dataset.pullBound = '1';
+
+    const indicator = document.createElement('div');
+    indicator.className = 'pull-refresh';
+    indicator.innerHTML = '<div class="spinner"></div><span id="pull-refresh-text"></span>';
+    list.appendChild(indicator);
+    const textEl = indicator.querySelector('span');
+
+    let startY = 0;
+    let pull = 0;
+    let tracking = false;
+    let refreshing = false;
+
+    const setText = t => { if (textEl) textEl.textContent = t; };
+
+    list.addEventListener('touchstart', e => {
+        if (refreshing) return;
+        if (document.getElementById('chat-page').classList.contains('slide-in')) return;
+        if (list.scrollTop > 0) return;
+        if (!e.touches || !e.touches.length) return;
+        // 列表每次渲染都会重写 innerHTML，刷新指示器要重新挂回
+        if (!indicator.isConnected) list.appendChild(indicator);
+        startY = e.touches[0].clientY;
+        pull = 0;
+        tracking = true;
+        indicator.classList.add('visible');
+        indicator.style.transform = 'translateY(-52px)';
+        setText(T('pullRefresh', null, '下拉刷新'));
+    }, { passive: true });
+
+    list.addEventListener('touchmove', e => {
+        if (!tracking) return;
+        if (list.scrollTop > 0) { tracking = false; indicator.classList.remove('visible'); indicator.style.transform = ''; return; }
+        const dy = e.touches[0].clientY - startY;
+        if (dy <= 0) {
+            pull = 0;
+            indicator.style.transform = 'translateY(-52px)';
+            setText(T('pullRefresh', null, '下拉刷新'));
+            return;
+        }
+        pull = Math.min(dy * 0.5, 82);
+        indicator.style.transform = 'translateY(' + Math.round(pull - 52) + 'px)';
+        setText(pull >= 52 ? T('releaseRefresh', null, '释放以刷新') : T('pullRefresh', null, '下拉刷新'));
+    }, { passive: true });
+
+    const finish = () => {
+        if (!tracking) return;
+        tracking = false;
+        indicator.classList.remove('visible');
+        if (pull < 52) {
+            indicator.style.transform = '';
+            pull = 0;
+            return;
+        }
+        refreshing = true;
+        indicator.style.transform = 'translateY(0)';
+        setText(T('refreshing', null, '刷新中…'));
+        const started = Date.now();
+        Promise.resolve(loadLibrary()).then(() => {
+            renderContactList();
+            const wait = Math.max(0, 500 - (Date.now() - started));
+            setTimeout(() => {
+                refreshing = false;
+                pull = 0;
+                indicator.style.transform = '';
+                setText(T('refreshDone', null, '刷新完成'));
+                showToast(T('refreshDone', null, '刷新完成'));
+            }, wait);
+        }).catch(() => {
+            refreshing = false;
+            pull = 0;
+            indicator.style.transform = '';
+        });
+    };
+
+    list.addEventListener('touchend', finish);
+    list.addEventListener('touchcancel', finish);
+}
+
+/* ================= 右滑返回 ================= */
+
+function bindSwipeBack(pageEl, onBack) {
+    if (!pageEl || pageEl.dataset.swipeBound) return;
+    pageEl.dataset.swipeBound = '1';
+
+    let startX = 0, startY = 0, tracking = false, dx = 0, active = false;
+
+    const ignoreTarget = target => !!(target && target.closest &&
+        target.closest('textarea, input, .setting-range, .emoji-grid, .more-tiles, .screenshot-wrap, .box-edit-list'));
+
+    pageEl.addEventListener('touchstart', e => {
+        if (!e.touches || !e.touches.length) return;
+        if (ignoreTarget(e.target)) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        dx = 0;
+        tracking = true;
+        active = false;
+    }, { passive: true });
+
+    pageEl.addEventListener('touchmove', e => {
+        if (!tracking) return;
+        const x = e.touches[0].clientX;
+        const y = e.touches[0].clientY;
+        dx = x - startX;
+        const dy = y - startY;
+        if (!active) {
+            if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+            if (Math.abs(dy) > Math.abs(dx)) { tracking = false; return; }
+            if (dx <= 0) { tracking = false; return; }
+            active = true;
+            pageEl.classList.add('swiping');
+        }
+        const offset = Math.max(0, Math.min(dx, 200));
+        pageEl.style.transform = 'translateX(' + offset + 'px)';
+    }, { passive: true });
+
+    const finish = () => {
+        if (!tracking && !active) return;
+        tracking = false;
+        const moved = dx;
+        pageEl.classList.remove('swiping');
+        if (active && moved > 80) {
+            pageEl.style.transform = '';
+            onBack();
+        } else {
+            pageEl.style.transform = '';
+        }
+        active = false;
+        dx = 0;
+    };
+
+    pageEl.addEventListener('touchend', finish);
+    pageEl.addEventListener('touchcancel', finish);
+}
+
+function initSwipeGestures() {
+    const chatPage = document.getElementById('chat-page');
+    bindSwipeBack(chatPage, () => {
+        if (modalOverlay.classList.contains('active')) return;
+        if (morePanelOpen) { closeMorePanel(); return; }
+        if (playback) { stopPlayback(false); return; }
+        closeChat();
+    });
+
+    const morePage = document.getElementById('more-page');
+    bindSwipeBack(morePage, () => {
+        if (modalOverlay.classList.contains('active')) return;
+        const backBtn = document.getElementById('more-back-btn');
+        if (backBtn && backBtn.classList.contains('show')) backToMoreMain();
+        else switchToList();
+    });
+}
+
+function myKey() { return CONFIG.storage.myStudentsKey || 'momotalk_my_students_v7'; }
+function chatsKey() { return CONFIG.storage.chatsKey || 'momotalk_chats_v8'; }
+function legacyChatsKey() { return CONFIG.storage.legacyChatsKey || 'momotalk_chats_v7'; }
+
+function saveMyStudents() {
+    try { localStorage.setItem(myKey(), JSON.stringify(myStudents)); }
+    catch (e) { console.error('保存我的学生失败：', e); }
+}
+
+let quotaWarned = false;
+
+function isQuotaError(e) {
+    return !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED'
+        || e.code === 22 || e.code === 1014);
+}
+
+function saveChats() {
+    try { localStorage.setItem(chatsKey(), JSON.stringify(chats)); }
+    catch (e) {
+        console.error('保存聊天记录失败：', e);
+        // 配额写满时原实现只写 console，界面照常显示、刷新后消息却消失；这里明确提示一次
+        if (isQuotaError(e) && !quotaWarned) {
+            quotaWarned = true;
+            showModal(T('storageFullTitle', null, '本地存储已满'), `
+                <div style="font-size:13px;color:#666;line-height:1.7;text-align:left;">
+                    ${escapeHtml(T('storageFullBody', null, '浏览器本地存储空间不足，最新消息可能没有保存成功。建议先点右上角"导出"备份数据，再清理不再需要的会话。'))}
+                </div>
+            `, [{ text: T('notReadyOk', null, '知道了'), class: 'confirm', onClick: closeModal }]);
+        }
+    }
+}
+
+function loadUserData() {
+    try {
+        const raw = localStorage.getItem(myKey());
+        if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) {
+                const usedChatIds = new Set();
+                myStudents = arr
+                    .map(x => {
+                        // null / 非对象条目不能直接读 x.id：Number(null)=0 会通过校验，
+                        // 随后读 x.unread 抛 TypeError，被外层 catch 捕获后整份列表被清空。
+                        if (!x || typeof x !== 'object') return null;
+                        // 新格式：{ id: chatId, studentId }；旧格式：{ id: studentId }（自动迁移成 chatId）
+                        const stuId = Number(x.studentId != null ? x.studentId : x.id);
+                        if (!Number.isFinite(stuId) || stuId <= 0) return null;
+                        let chatId;
+                        if (typeof x.id === 'string' && x.id && String(Number(x.id)) !== x.id) {
+                            chatId = x.id;
+                        } else {
+                            chatId = String(stuId);
+                        }
+                        if (usedChatIds.has(chatId)) return null;
+                        usedChatIds.add(chatId);
+                        return {
+                            id: chatId,
+                            studentId: stuId,
+                            unread: Number(x.unread) > 0 ? Number(x.unread) : 0,
+                            addedAt: Number(x.addedAt) || 0
+                        };
+                    })
+                    .filter(Boolean);
+            }
+        }
+    } catch (e) { myStudents = []; }
+
+    try {
+        let raw = localStorage.getItem(chatsKey());
+        let migrated = false;
+        if (!raw) {
+            raw = localStorage.getItem(legacyChatsKey());
+            migrated = !!raw;
+        }
+        if (raw) chats = sanitizeChats(JSON.parse(raw));
+        // 旧版扁平数据迁移后立刻写入新 key，旧 key 保留不删
+        if (migrated && Object.keys(chats).length) saveChats();
+    } catch (e) { chats = {}; }
+}
+
+/* ---------- 导出 / 导入 ---------- */
+
+function buildExportData() {
+    return {
+        version: 5,
+        exportedAt: new Date().toISOString(),
+        myStudents: myStudents,
+        customStudents: customStudents,
+        chats: chats
+    };
+}
+
+function exportData() {
+    const data = buildExportData();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    downloadBlob(blob, 'momotalk_backup_' + timestampForFile(new Date()) + '.json');
+}
+
+function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        try {
+            const parsed = JSON.parse(e.target.result);
+            let importedEntries = [];
+            let importedChats = null;
+            let importedCustomStudents = null;
+
+            // 兼容三种输入：数字/字符串学生 id、旧格式 { id: studentId }、新格式 { id: chatId, studentId }
+            const toEntry = x => {
+                if (x == null) return null;
+                if (typeof x === 'number' || typeof x === 'string') {
+                    const sid = Number(x);
+                    if (!Number.isFinite(sid) || sid <= 0) return null;
+                    return { chatId: String(sid), studentId: sid, unread: 0, addedAt: 0 };
+                }
+                if (typeof x !== 'object') return null;
+                const sid = Number(x.studentId != null ? x.studentId : x.id);
+                if (!Number.isFinite(sid) || sid <= 0) return null;
+                const chatId = (typeof x.id === 'string' && x.id && String(Number(x.id)) !== x.id)
+                    ? x.id : String(sid);
+                return {
+                    chatId: chatId,
+                    studentId: sid,
+                    unread: Number(x.unread) > 0 ? Number(x.unread) : 0,
+                    addedAt: Number(x.addedAt) || 0
+                };
+            };
+
+            if (Array.isArray(parsed)) {
+                importedEntries = parsed.map(toEntry).filter(Boolean);
+            } else if (parsed && typeof parsed === 'object') {
+                if (Array.isArray(parsed.myStudents)) {
+                    importedEntries = parsed.myStudents.map(toEntry).filter(Boolean);
+                } else if (Array.isArray(parsed.students)) {
+                    importedEntries = parsed.students.map(toEntry).filter(Boolean);
+                }
+                if (parsed.chats && typeof parsed.chats === 'object' && !Array.isArray(parsed.chats)) {
+                    importedChats = sanitizeChats(parsed.chats);
+                }
+                if (Array.isArray(parsed.customStudents)) {
+                    importedCustomStudents = normalizeCustomStudents(parsed.customStudents);
+                }
+            } else {
+                throw new Error(T('importUnknown', null, '无法识别的文件格式'));
+            }
+
+            if (!libraryReady) throw new Error(T('importLibNotReady', null, '学生资料尚未加载完成'));
+
+            if (importedCustomStudents && importedCustomStudents.length) {
+                const customIds = new Set(customStudents.map(s => s.id));
+                importedCustomStudents.forEach(rec => {
+                    if (customIds.has(rec.id)) return;
+                    customStudents.push(rec);
+                    customIds.add(rec.id);
+                });
+                saveCustomStudents();
+                mergeCustomStudentsIntoLibrary();
+            }
+
+            const existing = new Set(myStudents.map(s => s.id));
+            let added = 0, missing = 0;
+            importedEntries.forEach(entry => {
+                if (!libraryById[entry.studentId]) { missing++; return; }
+                if (existing.has(entry.chatId)) return;
+                myStudents.push({
+                    id: entry.chatId,
+                    studentId: entry.studentId,
+                    unread: entry.unread,
+                    addedAt: entry.addedAt || now() + added
+                });
+                existing.add(entry.chatId);
+                added++;
+            });
+            const knownChatIds = new Set(myStudents.map(s => s.id));
+
+            let chatMerged = 0;
+            let addedBoxes = 0;
+            if (importedChats) {
+                Object.keys(importedChats).forEach(k => {
+                    const incoming = importedChats[k];
+                    const existingChat = Array.isArray(chats[k]) ? chats[k] : [];
+                    // 按盒子内容签名去重：同一份备份重复导入时不会把消息再追加一遍
+                    const seen = new Set(existingChat.map(boxSignature));
+                    const incomingNew = [];
+                    incoming.forEach(b => {
+                        const sig = boxSignature(b);
+                        if (seen.has(sig)) return;
+                        seen.add(sig);
+                        incomingNew.push(b);
+                    });
+                    if (incomingNew.length || existingChat.length) {
+                        chats[k] = existingChat.concat(incomingNew).sort((a, b) => a.time - b.time);
+                        addedBoxes += incomingNew.length;
+                        // 学生库里已不存在的 id 照旧保留数据（日后库更新还能恢复），但不计入"合并会话"
+                        if (knownChatIds.has(k) && incomingNew.length) chatMerged++;
+                    }
+                });
+                saveChats();
+            }
+
+            saveMyStudents();
+            renderContactList();
+            renderCustomStudentsUI();
+
+            let doneHtml = `<div style="font-size:14px;color:#333;line-height:1.8;">${escapeHtml(
+                T('importDone', { added: added, merged: chatMerged },
+                    `导入完成：新增 ${added} 个学生形态，合并 ${chatMerged} 个会话。`))}</div>`;
+            if (addedBoxes) {
+                doneHtml += `<div style="font-size:13px;color:#999;margin-top:6px;">${escapeHtml(
+                    T('importBoxes', { n: addedBoxes }, `新增 ${addedBoxes} 个信息盒子。`))}</div>`;
+            }
+            if (missing) {
+                doneHtml += `<div style="font-size:13px;color:#d85c76;margin-top:6px;">${escapeHtml(
+                    T('importMissing', { n: missing }, `有 ${missing} 个 id 在当前学生库中不存在，已跳过。`))}</div>`;
+            }
+            showModal(T('importDoneTitle', null, '导入结果'), doneHtml, [
+                { text: T('closeBtn', null, '关闭'), class: 'confirm', onClick: closeModal }
+            ]);
+        } catch (err) {
+            const detail = (err && err.message) ? err.message : String(err);
+            showModal(T('importFailTitle', null, '导入失败'),
+                `<div style="font-size:13px;color:#666;line-height:1.7;word-break:break-all;">${escapeHtml(detail)}</div>`,
+                [{ text: T('closeBtn', null, '关闭'), class: 'confirm', onClick: closeModal }]);
+        }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+}
+
+const modalOverlay = document.getElementById('modal-overlay');
+const modalTitle = document.getElementById('modal-title');
+const modalBody = document.getElementById('modal-body');
+const modalActions = document.getElementById('modal-actions');
+
+function showModal(title, bodyHtml, actions) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = bodyHtml;
+    modalActions.innerHTML = '';
+    (actions || []).forEach(a => {
+        const btn = document.createElement('button');
+        btn.className = 'modal-btn ' + a.class;
+        btn.textContent = a.text;
+        btn.onclick = a.onClick;
+        modalActions.appendChild(btn);
+    });
+    modalOverlay.classList.add('active');
+}
+
+function closeModal() {
+    modalOverlay.classList.remove('active');
+}
+
+modalOverlay.addEventListener('click', e => {
+    if (e.target === modalOverlay) closeModal();
+});
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        if (modalOverlay.classList.contains('active')) closeModal();
+        else if (morePanelOpen) closeMorePanel();
+        else if (playback) stopPlayback(false);
+        else if (currentStudentId) closeChat();
+        else if (document.getElementById('more-page').classList.contains('active')) {
+            if (document.getElementById('more-back-btn').classList.contains('show')) backToMoreMain();
+            else switchToList();
+        }
+    }
+});
+
+/* ================= 调试 / 测试钩子 ================= */
+window.__mm = {
+    chats: () => chats,
+    settings: () => settings,
+    myStudents: () => myStudents,
+    student: () => currentStudent(),
+    openChat: openChat,
+    closeChat: closeChat,
+    renderChat: renderChat,
+    sendMessage: sendMessage,
+    startPlayback: startPlayback,
+    stopPlayback: stopPlayback,
+    boxText: boxText,
+    saveChats: saveChats,
+    saveSettings: saveSettings,
+    exportData: exportData,
+    buildExportData: buildExportData,
+    autoBackup: autoBackup,
+    takeScreenshot: takeScreenshot,
+    openBoxEditor: openBoxEditor,
+    openMoreSection: openMoreSection,
+    isImageUrl: isImageUrl,
+    escapeHtml: escapeHtml,
+    setAnimationTime: setAnimationTime,
+    setAutoBackup: setAutoBackup
+};
+
+(async function boot() {
+    await loadConfig();
+    loadSettings();
+    loadCustomStudents();
+    loadUserData();
+    updateRoleUI();
+    updateGeneralUI();
+    updateSettingsUI();
+    renderTutorialList();
+    initChatInteractions();
+    initMorePanelEvents();
+    initSwipeGestures();
+
+    if (!configLoaded) {
+        const list = document.getElementById('contact-list');
+        list.innerHTML = `<div class="empty-tip">
+            <div style="font-size:15px;color:#666;margin-bottom:10px;">${escapeHtml(T('configFailTitle', null, '无法读取配置文件'))}</div>
+            <div style="font-size:12px;color:#aaa;line-height:1.7;">
+                ${escapeHtml(T('configFailHint', null, '请确认 resources/running_datas.json 存在且可访问。'))}<br>${escapeHtml(DATAS_URL)}
+            </div>
+        </div>`;
+        return;
+    }
+
+    loadLibrary();
+    initPullRefresh();
+})();
+</script>
+<script src="./ext/voice-extension.js"></script><script src="./ext/ai-extension.js"></script><script src="./ext/mmt-features.js"></script><script src="./web/web-post.js"></script>
+</body>
+</html>

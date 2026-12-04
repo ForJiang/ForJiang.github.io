@@ -18,5 +18,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 1,
     },
+    {
+      url: "https://forjiang.github.io/momotalk/",
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
   ];
 }

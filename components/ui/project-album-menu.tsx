@@ -18,6 +18,7 @@ import {
   Github,
   Globe,
   Lock,
+  MessageCircle,
   Mic,
   Mouse,
   PenTool,
@@ -61,6 +62,7 @@ const REPO_ICONS: Array<[string, LucideIcon]> = [
   ["/arcam", Camera],
   ["/AL-1S", Terminal],
   ["/token", Binary],
+  ["/MomoTalk", MessageCircle],
 ];
 
 function getTrackIcon(repo: string): LucideIcon {
