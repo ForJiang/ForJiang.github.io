@@ -396,14 +396,224 @@
     } catch {}
   };
 
-  // ── 「其它选项」分组：语言切换 / 窗口置顶 / 备份 / 清空本地数据 ──
+  // ── 浅色 / 深色主题系统（跨 Windows / macOS / Android / Web 同步生效，零闪烁）──
+  const THEME_LS_KEY = 'mmt_theme_v1';
+  const SUN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5h0a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 17a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 5.64a1 1 0 0 1 1.42-1.42l1.41 1.42a1 1 0 0 1-1.41 1.41L4.22 5.64zm12.73 12.72a1 1 0 0 1 1.41-1.41l1.42 1.41a1 1 0 1 1-1.42 1.42l-1.41-1.42zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm17 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM5.64 19.78a1 1 0 0 1-1.42-1.42l1.42-1.41a1 1 0 1 1 1.41 1.41l-1.41 1.42zm12.72-12.73a1 1 0 0 1-1.41-1.41l1.41-1.42a1 1 0 1 1 1.42 1.42l-1.42 1.41z"/></svg>';
+  const MOON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  function normalizeTheme(v) { return v === 'dark' ? 'dark' : 'light'; }
+  function readSavedTheme() {
+    try { return normalizeTheme(localStorage.getItem(THEME_LS_KEY)); } catch { return 'light'; }
+  }
+  let currentTheme = readSavedTheme();
+
+  function injectThemeStyles() {
+    if (typeof document === 'undefined' || !document.createElement) return;
+    if (document.getElementById('mmt-theme-style')) return;
+    const st = document.createElement('style');
+    st.id = 'mmt-theme-style';
+    st.textContent = `
+      .mmt-theme-quick-btn{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));
+        width:32px;height:32px;border-radius:10px;border:none;background:rgba(255,255,255,.22);color:#fff;
+        display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:25;
+        transition:background .18s ease,transform .12s ease;}
+      .mmt-theme-quick-btn:hover{background:rgba(255,255,255,.34);}
+      .mmt-theme-quick-btn:active{transform:scale(.92);}
+      .mmt-theme-quick-btn svg{width:17px;height:17px;fill:currentColor;display:block;}
+
+      html.mmt-dark{
+        color-scheme:dark;
+        --momotalk-pink:#d46880;
+        --momotalk-pink-dark:#be566d;
+        --bg-color:#141720;
+        --bubble-bg:#212634;
+        --text-color:#edf1f7;
+        --text-muted:#97a1b5;
+        --student-bubble:#2d364a;
+        --sensei-bubble:#3768a0;
+      }
+      html.mmt-dark body{background-color:#0f1219 !important;color:#edf1f7 !important;}
+      html.mmt-dark .app-container{background-color:#141720 !important;box-shadow:0 0 30px rgba(0,0,0,.55) !important;}
+      html.mmt-dark .header,html.mmt-dark .chat-header,html.mmt-dark .more-header{background-color:#c65d75 !important;color:#fff !important;}
+      html.mmt-dark #list-page,html.mmt-dark #chat-page,html.mmt-dark #more-page{background:#161922 !important;color:#edf1f7 !important;}
+      html.mmt-dark .search-bar{background:#181c26 !important;border-bottom-color:#262c3b !important;}
+      html.mmt-dark .search-input{background:#232836 !important;border-color:#32394c !important;color:#edf1f7 !important;}
+      html.mmt-dark .search-input:focus{background:#282e3e !important;border-color:#d46880 !important;}
+      html.mmt-dark .search-input::placeholder,html.mmt-dark input::placeholder,html.mmt-dark textarea::placeholder{color:#7d879c !important;}
+      html.mmt-dark .contact-item{border-bottom-color:#232836 !important;background:transparent;}
+      html.mmt-dark .contact-item:hover,html.mmt-dark .picker-item:hover{background:rgba(212,104,128,.12) !important;}
+      html.mmt-dark .contact-item:active,html.mmt-dark .picker-item:active{background:rgba(212,104,128,.2) !important;}
+      html.mmt-dark .contact-name,html.mmt-dark .picker-name,html.mmt-dark .dev-name,html.mmt-dark .credit-name,
+      html.mmt-dark .tutorial-title,html.mmt-dark .setting-label,html.mmt-dark .about-label,
+      html.mmt-dark .modal-title,html.mmt-dark .box-name{color:#edf1f7 !important;}
+      html.mmt-dark .contact-preview,html.mmt-dark .contact-dates,html.mmt-dark .empty-tip,
+      html.mmt-dark .dev-tag,html.mmt-dark .credit-role,html.mmt-dark .tutorial-desc,
+      html.mmt-dark .setting-hint,html.mmt-dark .about-value,html.mmt-dark .picker-empty,
+      html.mmt-dark .loading-tip,html.mmt-dark .donate-hint,html.mmt-dark .more-placeholder{color:#97a1b5 !important;}
+      html.mmt-dark .about-link .about-value,html.mmt-dark .dev-link{color:#f08a9c !important;}
+      html.mmt-dark .bottom-nav{background:#181c26 !important;border-top-color:#262c3b !important;}
+      html.mmt-dark .nav-item{color:#8c96ab !important;}
+      html.mmt-dark .nav-item.active{color:#f08a9c !important;}
+      html.mmt-dark .chat-content{background:#141720 !important;}
+      html.mmt-dark .playback-bar{background:#1f2432 !important;border-bottom-color:#2c3345 !important;color:#edf1f7 !important;}
+      html.mmt-dark .msg-bubble{background:var(--student-bubble) !important;color:#edf1f7 !important;}
+      html.mmt-dark .msg-box.sensei .msg-bubble{background:var(--sensei-bubble) !important;color:#fff !important;}
+      html.mmt-dark .reply-panel{background:#202534 !important;border-color:#30384c !important;}
+      html.mmt-dark .reply-label{color:#a8b8d0 !important;}
+      html.mmt-dark .reply-inner{background:#293044 !important;color:#edf1f7 !important;border-color:#38425c !important;}
+      html.mmt-dark .story-panel{background:#2a2028 !important;border-color:#4b303c !important;}
+      html.mmt-dark .story-label{color:#f3a0b2 !important;}
+      html.mmt-dark .story-btn{background:#d46880 !important;color:#fff !important;}
+      html.mmt-dark .narration1{background:#232836 !important;color:#b8c1d4 !important;}
+      html.mmt-dark .narration2{background:#2a3040 !important;color:#dde4f0 !important;}
+      html.mmt-dark .typing-bubble{background:#2d364a !important;}
+      html.mmt-dark .typing-dot{background:#b8c4d9 !important;}
+      html.mmt-dark .chat-input-area{background:#181c26 !important;border-top-color:#262c3b !important;}
+      html.mmt-dark .chat-input{background:#232836 !important;border-color:#32394c !important;color:#edf1f7 !important;}
+      html.mmt-dark .chat-input:focus{background:#282e3e !important;border-color:#d46880 !important;}
+      html.mmt-dark .round-btn,html.mmt-dark .append-btn{background:#232836 !important;border-color:#343c50 !important;color:#e4eaf5 !important;}
+      html.mmt-dark .round-btn svg{fill:#c7d0e2 !important;}
+      html.mmt-dark .round-btn.open{background:#34222b !important;border-color:#c65d75 !important;}
+      html.mmt-dark .round-btn.open svg{fill:#f08a9c !important;}
+      html.mmt-dark .chat-more-panel,html.mmt-dark .emoji-panel{background:#181c26 !important;border-top-color:#262c3b !important;}
+      html.mmt-dark .more-tile-icon{background:#232836 !important;border:1px solid #2e3547;}
+      html.mmt-dark .more-tile-label{color:#a8b2c7 !important;}
+      html.mmt-dark .emoji-cell:hover,html.mmt-dark .emoji-cell:active{background:#2b3142 !important;}
+      html.mmt-dark .more-body{background:#141720 !important;}
+      html.mmt-dark .more-dev-card,html.mmt-dark .more-list,html.mmt-dark .about-card,
+      html.mmt-dark #mmt-tutorial-guide .g-card{background:#1d212c !important;border:1px solid #2a3042;box-shadow:0 4px 16px rgba(0,0,0,.28) !important;}
+      html.mmt-dark .more-list-item,html.mmt-dark .about-row,html.mmt-dark .credit-item,
+      html.mmt-dark .tutorial-item,html.mmt-dark .picker-item{border-bottom-color:#292f40 !important;color:#edf1f7 !important;}
+      html.mmt-dark .more-list-item:hover{background:rgba(212,104,128,.1) !important;}
+      html.mmt-dark .more-list-item:active{background:rgba(212,104,128,.18) !important;}
+      html.mmt-dark .about-section-title,html.mmt-dark #mmt-tutorial-guide .g-title{color:#f08a9c !important;}
+      html.mmt-dark #mmt-tutorial-guide .g-step{color:#cfd6e4 !important;}
+      html.mmt-dark #mmt-tutorial-guide .g-num{background:rgba(212,104,128,.22) !important;color:#f499ac !important;}
+      html.mmt-dark #mmt-tutorial-guide .g-tip{background:#252a38 !important;color:#a8b2c7 !important;}
+      html.mmt-dark #mmt-tutorial-guide kbd,html.mmt-dark #mmt-tutorial-guide code{background:#282e3e !important;border-color:#3a4258 !important;color:#f6a4b5 !important;}
+      html.mmt-dark .mmt-ico-box{background:rgba(212,104,128,.2) !important;color:#f399ab !important;}
+      html.mmt-dark .segmented{background:#252a38 !important;border-color:#343c50 !important;}
+      html.mmt-dark .seg-btn,html.mmt-dark #mmt-more-options .seg-btn{background:#232836 !important;border-color:#343c50 !important;color:#b2bccf !important;}
+      html.mmt-dark .seg-btn.active,html.mmt-dark #mmt-more-options .seg-btn.active{background:#d46880 !important;border-color:#d46880 !important;color:#fff !important;}
+      html.mmt-dark #mmt-more-options input[type="checkbox"],html.mmt-dark .mmt-ai-card input[type="checkbox"],
+      html.mmt-dark .mmt-voice-card input[type="checkbox"]{background:#343c50 !important;border-color:#454f69 !important;}
+      html.mmt-dark #mmt-more-options input[type="checkbox"]:checked,html.mmt-dark .mmt-ai-card input[type="checkbox"]:checked,
+      html.mmt-dark .mmt-voice-card input[type="checkbox"]:checked{background:#d46880 !important;border-color:#d46880 !important;}
+      html.mmt-dark .switch-track{background:#343c50 !important;}
+      html.mmt-dark .modal-overlay{background:rgba(8,10,16,.7) !important;}
+      html.mmt-dark .modal-content{background:#1d212c !important;border:1px solid #2e3547;color:#edf1f7 !important;}
+      html.mmt-dark .modal-input,html.mmt-dark .form-input,html.mmt-dark .anim-time-input,
+      html.mmt-dark #more-general input[type=text],html.mmt-dark #more-general input[type=password],
+      html.mmt-dark #more-general textarea,html.mmt-dark #more-general select,
+      html.mmt-dark #more-students input[type=text],html.mmt-dark #more-students select,
+      html.mmt-dark #mmt-persona-overlay textarea{background:#252a38 !important;border-color:#384056 !important;color:#edf1f7 !important;}
+      html.mmt-dark .modal-btn.cancel{background:#2a3040 !important;color:#d2daea !important;}
+      html.mmt-dark .custom-avatar-picker,html.mmt-dark .typing-preview{background:#252a38 !important;border-color:#384056 !important;color:#c7d0e2 !important;}
+      html.mmt-dark #more-general .arow,html.mmt-dark #mmt-persona-overlay .arow,
+      html.mmt-dark #more-students .vrow,html.mmt-dark #more-students .gs-name{color:#cfd6e4 !important;}
+      html.mmt-dark #more-general .status,html.mmt-dark #mmt-persona-overlay .status,
+      html.mmt-dark #more-general .hint,html.mmt-dark #mmt-persona-overlay .hint,
+      html.mmt-dark #more-students .hint{color:#97a1b5 !important;}
+      html.mmt-dark #more-general .mini,html.mmt-dark #mmt-persona-overlay .mini,
+      html.mmt-dark #more-students .mini{background:#2c2430 !important;border-color:#4d3441 !important;color:#f399ab !important;}
+      html.mmt-dark #mmt-persona-overlay .mmt-pwin,html.mmt-dark #mmt-deploy-overlay .dg-win,
+      html.mmt-dark #mmt-wechat-qr-overlay > div,html.mmt-dark #mmt-donate-overlay > div,
+      html.mmt-dark #mmt-myavatar-overlay > div,html.mmt-dark #mmt-clear-overlay > div{background:#1d212c !important;border:1px solid #2e3547;color:#edf1f7 !important;}
+      html.mmt-dark #mmt-persona-overlay .mmt-phead,html.mmt-dark #mmt-deploy-overlay .dg-head{background:#c65d75 !important;}
+      html.mmt-dark #mmt-persona-overlay .mmt-pfoot,html.mmt-dark #mmt-deploy-overlay .dg-foot{background:#181c26 !important;border-top-color:#2b3142 !important;}
+      html.mmt-dark #mmt-deploy-overlay .dg-body{background:#1d212c !important;color:#edf1f7 !important;}
+      html.mmt-dark #mmt-deploy-overlay .dg-p,html.mmt-dark #mmt-deploy-overlay .dg-c2{color:#d5dce9 !important;}
+      html.mmt-dark #mmt-deploy-overlay .dg-c3,html.mmt-dark #mmt-deploy-overlay .dg-tip{color:#97a1b5 !important;}
+      html.mmt-dark #mmt-deploy-overlay .dg-row{background:#27202b !important;border-left-color:#d46880 !important;}
+      html.mmt-dark #mmt-deploy-overlay .dg-row.alt{background:#232836 !important;border-left-color:#4d566d !important;}
+      html.mmt-dark #mmt-deploy-overlay .dg-c1{color:#f399ab !important;}
+      html.mmt-dark #mmt-deploy-overlay .dg-foot button{background:#2c2430 !important;border-color:#4d3441 !important;color:#f399ab !important;}
+      html.mmt-dark .mmt-donate-folder{background:#1d212c !important;border-color:#2e3547 !important;}
+      html.mmt-dark .mmt-donate-folder-btn{background:#232836 !important;color:#edf1f7 !important;}
+      html.mmt-dark .mmt-donate-folder-btn:hover{background:#2c3244 !important;}
+      html.mmt-dark .mmt-donate-folder-name{color:#edf1f7 !important;}
+      html.mmt-dark .mmt-donate-folder-sub{background:#181c26 !important;border-color:#343c50 !important;color:#a8b2c7 !important;}
+      html.mmt-dark .mmt-donate-folder-body{background:#181c26 !important;border-top-color:#2b3142 !important;}
+      html.mmt-dark .mmt-donate-qr-card{background:#1d212c !important;border-color:#2e3547 !important;color:#edf1f7 !important;}
+      html.mmt-dark .mmt-donate-qr-card img,html.mmt-dark #mmt-wechat-qr-overlay img,html.mmt-dark .donate-img{background:#fff;padding:6px;border-radius:10px;}
+      html.mmt-dark .mmt-contrib-card > div:first-child{border-bottom-color:#2b3142 !important;}
+    `;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function syncThemeControls() {
+    const isDark = currentTheme === 'dark';
+    const sw = typeof document !== 'undefined' && document.getElementById('opt-theme-switch');
+    if (sw && sw.querySelectorAll) {
+      sw.querySelectorAll('.seg-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.theme === currentTheme);
+      });
+    }
+    const qbtn = typeof document !== 'undefined' && document.getElementById('mmt-theme-quick-btn');
+    if (qbtn) {
+      qbtn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+      qbtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+      qbtn.title = OL.themeToggleTip;
+    }
+  }
+
+  function applyTheme(theme, persist) {
+    currentTheme = normalizeTheme(theme);
+    const isDark = currentTheme === 'dark';
+    if (typeof document !== 'undefined' && document.documentElement) {
+      const root = document.documentElement;
+      if (root.classList) root.classList.toggle('mmt-dark', isDark);
+      if (root.dataset) root.dataset.mmtTheme = currentTheme;
+      if (root.style) root.style.colorScheme = isDark ? 'dark' : 'light';
+      let meta = document.querySelector && document.querySelector('meta[name="theme-color"]');
+      if (!meta && document.head && document.createElement) {
+        meta = document.createElement('meta');
+        meta.name = 'theme-color';
+        document.head.appendChild(meta);
+      }
+      if (meta) meta.setAttribute('content', isDark ? '#c65d75' : '#f08a9c');
+    }
+    injectThemeStyles();
+    if (persist) {
+      try { localStorage.setItem(THEME_LS_KEY, currentTheme); } catch {}
+    }
+    syncThemeControls();
+    try {
+      if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('mmt-theme-change', { detail: { theme: currentTheme } }));
+      }
+    } catch {}
+    return currentTheme;
+  }
+
+  window.mmtTheme = {
+    get: () => currentTheme,
+    set: (mode) => applyTheme(mode, true),
+    toggle: () => applyTheme(currentTheme === 'dark' ? 'light' : 'dark', true),
+  };
+
+  // ── 「其它选项」分组：语言切换 / 主题外观 / 窗口置顶 / 备份 / 清空本地数据 ──
   const OPT_LABELS = {
-    'zh-CN': { group: '其它选项', lang: '语言', aot: '窗口置顶', backup: '备份全部数据（选择位置）', clear: '清空本地数据', guide: '新电脑部署指南', demo: 'Demo 模式（手动编辑与播放）', myav: '更换我的头像', myavhide: '显示我的头像' },
-    'zh-TW': { group: '其它選項', lang: '語言', aot: '視窗置頂', backup: '備份全部資料（選擇位置）', clear: '清空本機資料', guide: '新電腦部署指南', demo: 'Demo 模式（手動編輯與播放）', myav: '更換我的頭像', myavhide: '顯示我的頭像' },
-    en: { group: 'Other Options', lang: 'Language', aot: 'Always on Top', backup: 'Back Up All Data (Choose Location)', clear: 'Clear Local Data', guide: 'Deployment Guide', demo: 'Demo Mode (Manual Edit & Playback)', myav: 'Change My Avatar', myavhide: 'Show My Avatar' },
-    ja: { group: 'その他の設定', lang: '言語', aot: '常に手前に表示', backup: '全データをバックアップ（保存先を選択）', clear: 'ローカルデータを消去', guide: '新PCセットアップガイド', demo: 'デモモード（編集・再生）', myav: '自分のアイコン変更', myavhide: '自分のアイコンを表示' },
+    'zh-CN': { group: '其它选项', lang: '语言', theme: '外观模式', themeLight: '浅色', themeDark: '深色', themeToggleTip: '切换浅色 / 深色模式', aot: '窗口置顶', backup: '备份全部数据（选择位置）', clear: '清空本地数据', guide: '新电脑部署指南', demo: 'Demo 模式（手动编辑与播放）', myav: '更换我的头像', myavhide: '显示我的头像' },
+    'zh-TW': { group: '其它選項', lang: '語言', theme: '外觀模式', themeLight: '淺色', themeDark: '深色', themeToggleTip: '切換淺色／深色模式', aot: '視窗置頂', backup: '備份全部資料（選擇位置）', clear: '清空本機資料', guide: '新電腦部署指南', demo: 'Demo 模式（手動編輯與播放）', myav: '更換我的頭像', myavhide: '顯示我的頭像' },
+    en: { group: 'Other Options', lang: 'Language', theme: 'Appearance', themeLight: 'Light', themeDark: 'Dark', themeToggleTip: 'Toggle Light / Dark Mode', aot: 'Always on Top', backup: 'Back Up All Data (Choose Location)', clear: 'Clear Local Data', guide: 'Deployment Guide', demo: 'Demo Mode (Manual Edit & Playback)', myav: 'Change My Avatar', myavhide: 'Show My Avatar' },
+    ja: { group: 'その他の設定', lang: '言語', theme: '外観モード', themeLight: 'ライト', themeDark: 'ダーク', themeToggleTip: 'ライト／ダークモード切替', aot: '常に手前に表示', backup: '全データをバックアップ（保存先を選択）', clear: 'ローカルデータを消去', guide: '新PCセットアップガイド', demo: 'デモモード（編集・再生）', myav: '自分のアイコン変更', myavhide: '自分のアイコンを表示' },
   };
   const OL = OPT_LABELS[window.__MMT_LOCALE] || OPT_LABELS['zh-CN'];
+  applyTheme(currentTheme, false);
+
+  function buildThemeQuickBtn() {
+    const header = document.querySelector && document.querySelector('#list-page .header');
+    if (!header || document.getElementById('mmt-theme-quick-btn')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'mmt-theme-quick-btn';
+    btn.className = 'mmt-theme-quick-btn';
+    btn.setAttribute('aria-label', OL.themeToggleTip);
+    btn.addEventListener('click', () => window.mmtTheme.toggle());
+    header.appendChild(btn);
+    syncThemeControls();
+  }
+
   function buildMoreOptions() {
     const main = document.getElementById('more-main');
     if (!main || document.getElementById('mmt-more-options')) return;
@@ -419,6 +629,14 @@
           <button type="button" class="seg-btn" data-loc="zh-TW">繁</button>
           <button type="button" class="seg-btn" data-loc="en">EN</button>
           <button type="button" class="seg-btn" data-loc="ja">日</button>
+        </div>
+      </div>
+      <div class="more-list-item" id="opt-theme-item">
+        <span class="mmt-ico mmt-ico-box">${MOON_SVG}</span>
+        <span>${OL.theme}</span>
+        <div class="segmented" id="opt-theme-switch">
+          <button type="button" class="seg-btn" data-theme="light">${OL.themeLight}</button>
+          <button type="button" class="seg-btn" data-theme="dark">${OL.themeDark}</button>
         </div>
       </div>
       <div class="more-list-item" id="opt-aot-item">
@@ -468,6 +686,14 @@
       b.addEventListener('click', () => {
         if (b.dataset.loc === (window.__MMT_LOCALE || 'zh-CN')) return;
         window.mmtShell.setLocale(b.dataset.loc); // 主进程重载窗口应用
+      });
+    });
+
+    // 浅色 / 深色模式切换（立即生效并持久化至 localStorage）
+    syncThemeControls();
+    list.querySelectorAll('#opt-theme-switch .seg-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        window.mmtTheme.set(b.dataset.theme);
       });
     });
 
@@ -1147,6 +1373,7 @@
   function runAllPatches() {
     moveAddEntry();
     buildMoreOptions();
+    buildThemeQuickBtn();
     addEntryIcons();
     moveDevCard();
     removeVideoUi();

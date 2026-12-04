@@ -1,10 +1,10 @@
 # ForJiang · 个人主页
 
-> 个人主页：十个可离线使用的静态网页工具 + AI 插画与视频
+> 个人主页：十一个可离线使用的静态网页工具 + AI 插画与视频
 >
-> Personal homepage: ten offline-capable static web tools + AI art & videos
+> Personal homepage: eleven offline-capable static web tools + AI art & videos
 
-基于 **Next.js 14 + TypeScript + Tailwind CSS** 的个人主页：技能与插画之外，收录十个纯静态、可离线使用的网页工具——RVC 声音克隆、图片元数据清除器、图生 3D 高斯泼溅、函数图像生成器、hello 手写动画演示、文件加密系统、无世界时钟、AR 取景器、AL-1S 爱丽丝终端、Token 可视化。全站使用 [Paper Design 的 LiquidMetal 流体金属着色器](https://shaders.paper.design) 做固定背景；**全站没有任何动画库**——逐字揭示、区块入场、按钮填充、灯箱进出全部是纯 CSS transition/animation，进入视口的触发由一个 20 行的自写 IntersectionObserver 钩子完成（`lib/use-in-view.ts`），动画库清退的原因与过程见「Safari 性能专项」和坑 8。
+基于 **Next.js 14 + TypeScript + Tailwind CSS** 的个人主页：技能与插画之外，收录十一个纯静态、可离线使用的网页工具——RVC 声音克隆、图片元数据清除器、图生 3D 高斯泼溅、函数图像生成器、hello 手写动画演示、文件加密系统、无世界时钟、AR 取景器、AL-1S 爱丽丝终端、Token 可视化、MomoTalk 桃信。全站使用 [Paper Design 的 LiquidMetal 流体金属着色器](https://shaders.paper.design) 做固定背景；**全站没有任何动画库**——逐字揭示、区块入场、按钮填充、灯箱进出全部是纯 CSS transition/animation，进入视口的触发由一个 20 行的自写 IntersectionObserver 钩子完成（`lib/use-in-view.ts`），动画库清退的原因与过程见「Safari 性能专项」和坑 8。
 
 线上地址：**https://forjiang.github.io**
 
@@ -24,6 +24,7 @@
 | [AR 取景器](https://github.com/ForJiang/arcam) | 照片或实时相机里把立绘/MMD 3D 模型按针孔透视贴地摆放，接触阴影、批量出图、一键抠图、导出配方 | [试用](https://forjiang.github.io/arcam/) |
 | [AL-1S 爱丽丝终端](https://github.com/ForJiang/AL-1S) | 蔚蓝档案·天童爱丽丝主题粉丝站：中/日/英/繁四语角色终端（档案/数值/技能/语音/MomoTalk 模拟），纯静态零依赖 | [试用](https://forjiang.github.io/AL-1S/) |
 | [Token 可视化](https://github.com/ForJiang/token) | 把一句话拆成一个个 Token 的可视化：真实 GPT 词表（o200k/cl100k/p50k/r50k）本地切分、悬停读 Token ID、关系图谱，四语界面 | [试用](https://forjiang.github.io/token/) |
+| [MomoTalk 桃信](https://github.com/ForJiang/MomoTalk) | 蔚蓝档案 MomoTalk 通讯模拟与 AI 对话应用：内建全角色学生库、对话内人设补充设定、本地 Ollama/云端 LLM 接入、语音合成与深浅色模式，支持四语与多端 | [试用](https://forjiang.github.io/momotalk) |
 
 ## 功能
 
@@ -305,7 +306,7 @@ iMessage 对链接预览缓存很凶：部署后老会话里可能仍是旧样�
 
 ## English
 
-**ForJiang's personal homepage** — built with **Next.js 14 + TypeScript + Tailwind CSS** as a fully static export. Beyond skills and illustrations, it hosts **ten offline-capable static web tools**. Live: **https://forjiang.github.io**
+**ForJiang's personal homepage** — built with **Next.js 14 + TypeScript + Tailwind CSS** as a fully static export. Beyond skills and illustrations, it hosts **eleven offline-capable static web tools**. Live: **https://forjiang.github.io**
 
 | Tool | One-liner | Live |
 | --- | --- | --- |
@@ -319,5 +320,6 @@ iMessage 对链接预览缓存很凶：部署后老会话里可能仍是旧样�
 | [World Clock](https://github.com/ForJiang/time) | Fullscreen world clock: 4-level geolocation + centered second-level time, hand-drawn world map with a live day/night terminator by longitude (Meeus algorithm, Python/JS dual implementation) | [Try](https://forjiang.github.io/time/) |
 | [AR Viewfinder](https://github.com/ForJiang/arcam) | Place character art / MMD 3D models into photos or the live camera with pinhole perspective: contact shadows, batch rendering, one-click matting, recipe export | [Try](https://forjiang.github.io/arcam/) |
 | [AL-1S Terminal](https://github.com/ForJiang/AL-1S) | Blue Archive Tendou Aris fan site: 4-language character terminal (profile / stats / skills / voice / MomoTalk simulator), pure static zero-dependency | [Try](https://forjiang.github.io/AL-1S/) |
+| [MomoTalk](https://github.com/ForJiang/MomoTalk) | Blue Archive MomoTalk chat simulator & AI roleplay app: full student roster, in-chat persona & supplemental lore editing, local Ollama / cloud LLM chat, TTS, light/dark mode, 4-language UI & multi-platform | [Try](https://forjiang.github.io/momotalk) |
 
 License: [GPL-3.0](LICENSE) © 2026 ForJiang

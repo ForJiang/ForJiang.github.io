@@ -79,6 +79,7 @@
     'mmt_sensei_avatar_v1',
     'mmt_sensei_avatar_show_v1',
     'mmt_demo_mode_v1',
+    'mmt_theme_v1',
   ];
   function restoreMmtStorageSnapshot(snap) {
     if (!snap || typeof snap !== 'object') return;
