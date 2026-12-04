@@ -1,6 +1,6 @@
 # 项目接力文档 — Personal Website
 
-> 最后更新：2026-10-09 | 模式A 快速源码测绘（随每次大改动同步刷新）
+> 最后更新：2026-12-04 | 同步十项目九宫格专辑菜单与 P0–P3 巡检修复（基于 e7c9401 拆解修复）
 > Commit: 见 git log（本文末「Git 历史摘要」）
 
 ---
@@ -16,8 +16,8 @@
 | 语言 | TypeScript 5 |
 | UI 库 | shadcn/ui (default style, slate color) + Tailwind CSS 3.4 |
 | 视觉特效 | `@paper-design/shaders-react` 0.0.81 (LiquidMetal shader) + Canvas 鼠标轨迹 |
-| 动画 | 无动画库——全部纯 CSS transition/animation（globals.css）+ 自写 IO 钩子（lib/use-in-view.ts） |
-| 国际化 | 客户端中英双语切换，默认英文，localStorage 记住手动选择（`components/language-context.tsx`） |
+| 动画 | 无动画库——全部纯 CSS transition/animation（globals.css）+ 单例 IO 钩子（lib/use-in-view.ts） |
+| 国际化 | 客户端四语切换（zh/en/ja/zh-TW），默认英文，localStorage 记住手动选择（`components/language-context.tsx`） |
 | 部署 | GitHub Actions → GitHub Pages (静态导出 `out/`)，用户主站根路径，无 basePath |
 | 包管理 | npm (有 package-lock.json，`--no-save` 装 sharp / playwright 不写进依赖) |
 | Git 分支 | main |
@@ -33,31 +33,32 @@ personal-website/
 │   ├── sitemap.ts / robots.ts     # 构建期生成 sitemap.xml / robots.txt（静态导出原生支持）
 │   └── globals.css               # Tailwind directives + shadcn CSS 变量 + 行距收口 + .shader-bg + reveal 动画 + .menu-collapse（移动端菜单开合）
 ├── components/
-│   ├── brand-icons.tsx           # Bilibili / Pixiv / X 官方标志 (simple-icons, CC0)
-│   ├── enter-block.tsx           # 区块级入场包装（IO 触发一次 + CSS 过渡）
+│   ├── brand-icons.tsx           # Bilibili / Pixiv / X / Telegram 官方标志 (simple-icons, CC0)
+│   ├── enter-block.tsx           # 区块级入场包装（单例 IO 触发一次 + CSS 过渡）
+│   ├── img-reveal.tsx            # 图片擦除揭示包装（复用自 AL-1S，与悬停缩放解耦）
 │   ├── language-context.tsx      # 全站语言状态 (Provider + useLanguage)
-│   ├── lightbox.tsx              # 全屏原图查看器 (dynamic 按需加载)
-│   ├── liquid-metal-background.tsx # 全站固定液态金属背景 + 画质自适应
-│   ├── mouse-trail.tsx           # 鼠标流光轨迹
-│   ├── site-nav.tsx              # 全站导航 (锚点 + 平滑滚动 + 语言按钮 + 移动端菜单开合过渡)
-│   ├── site-shell.tsx            # 页面外框 (背景 + 轨迹 + 导航)
+│   ├── lightbox.tsx              # 全屏原图查看器 (dynamic 按需加载，挂载级焦点锁 + Save-Data 判据)
+│   ├── liquid-metal-background.tsx # 全站固定液态金属背景 + 画质自适应 + 降动态偏好静止
+│   ├── mouse-trail.tsx           # 鼠标流光轨迹（精细指针限域 + 帧率无关 dt + 离屏光晕）
+│   ├── site-nav.tsx              # 全站导航 (含 #gallery 锚点 + 平滑滚动 + 移动端菜单开合过渡)
+│   ├── site-shell.tsx            # 页面外框 (背景 + 轨迹 + 导航 + main + footer 地标分离)
 │   ├── video-player.tsx           # 视频点击播放（封面 + 播放键 → autoplay 注入播放器）
 │   └── ui/
-│       ├── badge.tsx / button.tsx / card.tsx   # shadcn/ui 组件 (已裁掉未用变体)
-│       ├── liquid-metal-hero.tsx               # Hero 区 (标题先出、徽章后出)
+│       ├── badge.tsx / button.tsx / card.tsx   # shadcn/ui 组件 (已裁掉未用变体，Button 支持 href 真实 <a>)
+│       ├── liquid-metal-hero.tsx               # Hero 区 (居中平衡占位 + 双 CTA)
 │       ├── origin-button.tsx                   # 指针扩散填充按钮
-│       ├── project-carousel.tsx                # transform 驱动的无限轮播轨道
+│       ├── project-album-menu.tsx              # 音乐专辑切歌九宫格项目菜单
 │       └── reveal-text.tsx                     # 逐字模糊上浮揭示动画 (纯 CSS transition)
 ├── lib/
 │   ├── favicon-inline.ts         # 主图标的圆角 PNG 内联 data URI
-│   ├── i18n.ts                   # 中英双语文案字典 + 实战项目数据 (260 行)
+│   ├── i18n.ts                   # 四语（zh / en / ja / zh-TW）文案字典 + 10 个实战项目数据
 │   ├── image-variants.ts         # 由脚本生成的图片变体清单
-│   ├── ui-kit.ts                 # 全站共用样式常量 + 卡片 spotlight 指针追踪
-│   ├── use-in-view.ts            # 自写 IntersectionObserver「进入视口一次」钩子
+│   ├── ui-kit.ts                 # 全站共用样式常量 + rAF 合批卡片 spotlight 追踪
+│   ├── use-in-view.ts            # 单例 IntersectionObserver「进入视口一次」钩子
 │   └── utils.ts                  # cn() 工具函数
 ├── public/
-│   ├── favicon-<hash8>.jpg / favicon-rounded-<hash8>.png   # apple-touch / 高分辨率图标（内容哈希命名，见 README「换站点图标」）
-│   └── images/                   # 4 张插画的 3864×2176 无损原图（1:1，约 27MB）+ AVIF/WebP 封面变体
+│   ├── favicon-<hash8>.jpg / favicon-rounded-<hash8>.png   # apple-touch / 高分辨率图标
+│   └── images/                   # 4 张插画的 3864×2176 WebP q90 原图（约 2.8MB）+ AVIF/WebP 封面变体
 ├── assets/
 │   └── favicon-master.png       # 图标/分享卡源图（故意不进 public/：运行时无请求）
 ├── scripts/generate-images.mjs   # 母版 → 响应式变体生成脚本 (需 --no-save 装 sharp)
@@ -80,10 +81,10 @@ personal-website/
 |------|------|
 | `about` | 玻璃拟态自我介绍面板，高中生/学习者身份 |
 | `skills` | 技术栈分组卡片（前端与可视化 / 浏览器端 AI 与媒体 / 工程与算法） |
-| `projects` | 实战项目横向无限轮播（8 个项目 × 3 份克隆 + 静默归位；甩动限幅 ±2 张 < 一份缓冲，3 份即够） |
+| `projects` | 音乐专辑切歌九宫格项目菜单（10 个离线工具：左侧正在播放主舞台 + 右侧 3×3 九宫格及末行跨栏，支持方向键切歌） |
 | `gallery` | AI 插画卡片（4 张，封面固定 16:9，点击开灯箱） |
 | `videos` | 视频点击播放：封面 WebP + 播放键，点击注入 autoplay 播放器（iframe，1440px 上限） |
-| `contact` | 邮件 / GitHub / Bilibili / Pixiv / X 五个按钮 + 页脚同款图标 |
+| `contact` | 邮件 / GitHub / Bilibili / Pixiv / X / Telegram 六个真实 `<a>` 链接 + 页脚同款图标 |
 
 导航常驻但**不参与逐字动画**（反复进入视口，错峰显碎）。Hero 两个按钮平滑滚动到 `projects` / `contact`。**用户明确要求过：技能与实战项目不拆子路由**（曾拆成 /skills、/projects 又合并回来，不要重做）。
 
@@ -118,14 +119,14 @@ personal-website/
 `lib/i18n.ts` 导出 `translations` 字典, 类型 `Lang = "zh" | "en" | "ja" | "zh-TW"`（四语：简体/英/日/繁）:
 - 首帧固定英文（`useState<Lang>("en")`，与 `layout.tsx` 的 `<html lang="en">` 一致，否则注水失败）
 - 挂载后 `useEffect` 只恢复 localStorage 里手动切过的选择，不再跟随浏览器语言
-- 切换按钮在导航栏 (桌面端和移动端都有)，按序轮换四语，同时改 `document.documentElement.lang`（zh→zh-CN、zh-TW→zh-TW、ja→ja）
-- 所有 UI 文案通过 `t.xxx` 引用, 新增文案需中英都补
+- 切换按钮在导航栏 (桌面端和移动端都有)，点击弹出四语菜单直接选择，同时改 `document.documentElement.lang`（zh→zh-CN、zh-TW→zh-TW、ja→ja）
+- 所有 UI 文案通过 `t.xxx` 引用, 新增文案需四语补齐
 
 ### 3.5 图片与灯箱
 
 - 封面: `<picture>` + AVIF/WebP srcset (`lib/image-variants.ts` 的 `IMAGE_SIZES`)，容器固定 16:9
-- 灯箱: `dynamic()` 按需加载；`gallery` 区块进入视口时预载 chunk + 按 2.5s 间隔预热全部 3864×2176 无损原图（四张约 28MB；Save-Data 不预热）；桌面端悬停卡片立即预热该张
-- 灯箱/轮播的滑动手势用 `setPointerCapture`，必须在 `onPointerDown` 里 `closest("a, button")` 放行，否则内部按钮点击被吞
+- 灯箱: `dynamic()` 按需加载；`gallery` 区块进入视口时预载 chunk + 按 2.5s 间隔预热全部 3864×2176 WebP q90 原图（四张约 2.8MB；Save-Data 不预热）；桌面端悬停卡片立即预热该张；打开时挂载级焦点锁（翻页保留当前按钮焦点），相邻预载同步检查 `Save-Data`
+- 灯箱滑动手势仅绑在图片舞台元素并 `closest("a, button")` 放行，700ms 时间窗吞掉翻页补发 click
 
 ## 4. 依赖清单
 
@@ -205,22 +206,22 @@ a4c401e fix: 中文逐字之间的多余间距——reveal-gap 按源文本空�
 | 功能模块 | 状态 | 文件 | 说明 |
 |----------|------|------|------|
 | 项目脚手架 | ✅ | 根目录配置文件 | Next.js + TS + Tailwind + shadcn |
-| 导航栏 | ✅ | components/site-nav.tsx | 响应式, 中英切换, 平滑滚动锚点, 移动端菜单开合过渡（单一背景层无色差） |
-| 液态金属背景 | ✅ | components/liquid-metal-background.tsx | 全站 fixed, 自适应画质 |
-| 鼠标轨迹 | ✅ | components/mouse-trail.tsx | 纯白流光 + 水晶碎粒 |
-| Hero 区 | ✅ | components/ui/liquid-metal-hero.tsx | 标题先出、徽章后出 |
+| 导航栏 | ✅ | components/site-nav.tsx | 响应式, 四语下拉菜单, 平滑滚动锚点（含 #gallery）, 移动端菜单开合过渡（单一背景层无色差） |
+| 液态金属背景 | ✅ | components/liquid-metal-background.tsx | 全站 fixed, 自适应画质（跳过首档重复设定 + prefers-reduced-motion 下 speed=0） |
+| 鼠标轨迹 | ✅ | components/mouse-trail.tsx | 纯白流光 + 水晶碎粒（pointer:fine 限域 + 帧率无关 dt 积分 + 离屏光晕） |
+| Hero 区 | ✅ | components/ui/liquid-metal-hero.tsx | 标题居中占位 + 双行动按钮 |
 | 关于我 | ✅ | app/page.tsx, lib/i18n.ts | 高中生身份, 玻璃面板 |
 | 技能展示 | ✅ | app/page.tsx, lib/i18n.ts | 3 组卡片, 按真实项目技术栈 |
-| 实战项目轮播 | ✅ | components/ui/project-carousel.tsx | 8 个项目, 无限轮播 |
-| AI 插画 + 灯箱 | ✅ | app/page.tsx, components/lightbox.tsx | 4 张插画, 16:9 封面, 原图 1:1 无损（3864×2176） |
-| 视频板块 | ✅ | app/page.tsx, app/layout.tsx | B 站外链播放器, lazy + preconnect |
-| 联系方式 | ✅ | app/page.tsx | 邮件/GitHub/Bilibili/Pixiv/X |
-| 中英双语 | ✅ | components/language-context.tsx | 默认英文, localStorage 持久化 |
+| 实战项目专辑菜单 | ✅ | components/ui/project-album-menu.tsx | 10 个项目，正在播放主舞台 + 3×3 九宫格（第 10 项跨栏收尾），支持方向键切歌 |
+| AI 插画 + 灯箱 | ✅ | app/page.tsx, components/lightbox.tsx | 4 张插画, 16:9 封面, 原图 1:1 WebP q90（3864×2176，约 2.8MB） |
+| 视频板块 | ✅ | app/page.tsx, app/layout.tsx | B 站外链播放器, 点击注入 + preconnect |
+| 联系方式 | ✅ | app/page.tsx | 邮件/GitHub/Bilibili/Pixiv/X/Telegram 真实 `<a>` 链接 |
+| 四语切换 | ✅ | components/language-context.tsx | 默认英文, localStorage 持久化（含异常捕获） |
 | GitHub Pages 部署 | ✅ | .github/workflows/deploy.yml | Actions 自动构建部署 |
-| 逐字揭示动画 | ✅ | components/ui/reveal-text.tsx | 纯 CSS transition, 按源文本空格决定间距 |
+| 逐字揭示动画 | ✅ | components/ui/reveal-text.tsx | 纯 CSS transition + 单例 IO, 按源文本空格决定间距 |
 | 深色主题 | ✅ (设计决策) | — | 单一深色主题, 切换已移除 |
-| SEO/元数据 | ✅ | app/layout.tsx, app/sitemap.ts, app/robots.ts, public/og-image.jpg | title/description/favicon/theme-color + OpenGraph/Twitter Card（iMessage/X 链接预览卡，1200×630 大图）+ sitemap.xml/robots.txt |
-| 无障碍 | ✅ | components/site-shell.tsx, app/globals.css, components/lightbox.tsx | skip-nav + 全站 :focus-visible 描边 + 灯箱焦点锁（Tab 循环不逃出）+ 图片/图标 aria-label 与键盘支持 |
+| SEO/元数据 | ✅ | app/layout.tsx, app/sitemap.ts, app/robots.ts, public/og-image.jpg | title/description（十个工具）/favicon/theme-color + OpenGraph/Twitter Card + sitemap.xml/robots.txt |
+| 无障碍 | ✅ | components/site-shell.tsx, app/globals.css, components/lightbox.tsx | skip-nav 越过导航直达 #main + footer 独立地标 + 统一 :focus-visible + 灯箱焦点锁 + noscript 含图片揭示 |
 | 子页面/路由 | ❌ 不做 | — | 用户要求保持单页滚动, 不拆子路由 |
 | npm audit | ⚠️ 6 项 (5 high + 1 critical) | tailwindcss 3.4.19（braces 链）+ next 14.2.35 | 已处置：13→6（见下）；剩余两条均需破坏性大版本升级，适用性分析后决定不做 |
 

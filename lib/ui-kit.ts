@@ -40,13 +40,23 @@ export const scrollToSection = (id: string) => {
   }
 };
 
+const spotlightRafs = new WeakMap<HTMLElement, number>();
+
 /**
- * 卡片 hover 光晕跟随指针：只写 CSS 变量，不 setState——每次 pointermove
- * 触发一次重渲染会让卡片里的逐字 span 全部重新 diff，代价不值。
+ * 卡片 hover 光晕跟随指针：只写 CSS 变量，不 setState——按元素以 rAF 合批节流，
+ * 避免高回报率鼠标在同帧反复读取 getBoundingClientRect() 与写样式。
  */
 export const trackSpotlight = (e: ReactPointerEvent<HTMLElement>) => {
   const el = e.currentTarget;
-  const r = el.getBoundingClientRect();
-  el.style.setProperty("--spot-x", `${e.clientX - r.left}px`);
-  el.style.setProperty("--spot-y", `${e.clientY - r.top}px`);
+  const clientX = e.clientX;
+  const clientY = e.clientY;
+  const pending = spotlightRafs.get(el);
+  if (pending !== undefined) cancelAnimationFrame(pending);
+  const id = requestAnimationFrame(() => {
+    spotlightRafs.delete(el);
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--spot-x", `${clientX - r.left}px`);
+    el.style.setProperty("--spot-y", `${clientY - r.top}px`);
+  });
+  spotlightRafs.set(el, id);
 };

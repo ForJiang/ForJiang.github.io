@@ -37,6 +37,8 @@ export default function MouseTrail() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // 触屏设备无精细悬停指针，不分配全屏 2D 画布与监听
+    if (!window.matchMedia("(pointer: fine)").matches) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -55,11 +57,29 @@ export default function MouseTrail() {
     resize();
     window.addEventListener("resize", resize);
 
+    // 预绘头部光晕离屏精灵图，避免 frame() 内每帧重新分配 RadialGradient
+    const glowCanvas = document.createElement("canvas");
+    glowCanvas.width = Math.round(48 * dpr);
+    glowCanvas.height = Math.round(48 * dpr);
+    const gctx = glowCanvas.getContext("2d");
+    if (gctx) {
+      gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const g = gctx.createRadialGradient(24, 24, 0, 24, 24, 24);
+      g.addColorStop(0, "rgba(255,255,255,.9)");
+      g.addColorStop(0.4, "rgba(255,255,255,.3)");
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      gctx.fillStyle = g;
+      gctx.beginPath();
+      gctx.arc(24, 24, 24, 0, Math.PI * 2);
+      gctx.fill();
+    }
+
     let pts: TrailPoint[] = [];
     let particles: Particle[] = [];
     let last: TrailPoint | null = null;
     let raf = 0;
     let running = false;
+    let lastFrame = performance.now();
 
     const diamond = (x: number, y: number, size: number, rot: number, fill: string) => {
       ctx.save();
@@ -79,6 +99,7 @@ export default function MouseTrail() {
     const start = () => {
       if (!running) {
         running = true;
+        lastFrame = performance.now();
         raf = requestAnimationFrame(frame);
       }
     };
@@ -104,6 +125,8 @@ export default function MouseTrail() {
     };
 
     const frame = (now: number): void => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+      lastFrame = now;
       const w = window.innerWidth;
       const h = window.innerHeight;
       ctx.clearRect(0, 0, w, h);
@@ -135,28 +158,21 @@ export default function MouseTrail() {
         }
         /* 头部光点 */
         const head = pts[pts.length - 1];
-        const g = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, 24);
-        g.addColorStop(0, "rgba(255,255,255,.9)");
-        g.addColorStop(0.4, "rgba(255,255,255,.3)");
-        g.addColorStop(1, "rgba(255,255,255,0)");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(head.x, head.y, 24, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.drawImage(glowCanvas, head.x - 24, head.y - 24, 48, 48);
       }
 
-      /* 水晶碎粒 */
+      /* 水晶碎粒：基于真实 dt 积分，在 120Hz/144Hz 屏幕下速度与衰减一致 */
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.life -= p.decay / 60;
+        p.life -= p.decay * dt;
         if (p.life <= 0) {
           particles.splice(i, 1);
           continue;
         }
-        p.x += p.vx / 60;
-        p.y += p.vy / 60;
-        p.vy += 1;
-        p.rot += p.vr / 60;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 60 * dt;
+        p.rot += p.vr * dt;
         const a = Math.max(0, p.life);
         diamond(
           p.x,

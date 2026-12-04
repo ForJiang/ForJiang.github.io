@@ -36,19 +36,27 @@ const MouseTrail = dynamic(() => import("@/components/mouse-trail"));
  * 导航直达正文（.skip-link 平时不可见，聚焦时浮现，见 globals.css）。
  * 文案跟随当前语言——放在 client 组件里就是为了读 language context。
  */
-export default function SiteShell({ children }: { children: ReactNode }) {
+export default function SiteShell({
+  children,
+  footer,
+}: {
+  children: ReactNode;
+  footer?: ReactNode;
+}) {
   const { t } = useLanguage();
   return (
     <>
       <a href="#main" className="skip-link">
         {t.a11y.skip}
       </a>
-      <main id="main" className="relative min-h-screen text-white">
-        <LiquidMetalBackground />
-        <MouseTrail />
-        <SiteNav />
+      <LiquidMetalBackground />
+      <MouseTrail />
+      <SiteNav />
+      {/* main 放在导航之后，保证 skip-link 真正越过导航直达正文；footer 放 main 之外以成原生 contentinfo 地标 */}
+      <main id="main" tabIndex={-1} className="relative min-h-screen text-white outline-none">
         {children}
       </main>
+      {footer}
     </>
   );
 }

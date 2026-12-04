@@ -18,17 +18,18 @@ import RevealText from "@/components/ui/reveal-text";
 import EnterBlock from "@/components/enter-block";
 import ImgReveal from "@/components/img-reveal";
 import SiteShell from "@/components/site-shell";
+import LiquidMetalHero from "@/components/ui/liquid-metal-hero";
+import ProjectAlbumMenu from "@/components/ui/project-album-menu";
+import VideoPlayer from "@/components/video-player";
 import { LanguageProvider, useLanguage } from "@/components/language-context";
 import { SECTION_BADGE, TEXT_SHADOW, BODY_SHADOW, GLASS_CARD, GLASS_TAG, SECTION_SHELL, trackSpotlight, scrollToSection } from "@/lib/ui-kit";
 import dynamic from "next/dynamic";
 
 /*
- * 首屏加载优化：将非首屏的重型组件改为懒加载，减少首屏 bundle 体积。
- * Hero 背景动画、项目轮播、视频播放器在用户滚动到对应区块前不会阻塞首屏。
+ * 仅真按需挂载的组件使用 dynamic：Lightbox 在用户未点击插画前不渲染进 DOM，
+ * 滚动到 #gallery 时才预取 chunk；其余首屏或页面直出组件直接静态导入，避免
+ * 水合时多发无效的异步 chunk 请求。
  */
-const LiquidMetalHero = dynamic(() => import("@/components/ui/liquid-metal-hero"));
-const ProjectCarousel = dynamic(() => import("@/components/ui/project-carousel"));
-const VideoPlayer = dynamic(() => import("@/components/video-player"));
 const Lightbox = dynamic(() => import("@/components/lightbox"));
 
 // 插画卡片与图片变体的对应关系（按卡片顺序，取 lib/image-variants.ts 里的 name）
@@ -122,11 +123,11 @@ function HomeContent() {
 
   const scrollTo = scrollToSection;
 
-  // 灯箱看高清原图：full 是全尺寸 WebP 无损图（不做有损压缩），
+  // 灯箱看高清原图：full 是直出分辨率的 WebP q90 原图（单张约 0.5~1MB），
   // fallback 只是给不支持 AVIF/WebP 的浏览器兜底的小图，不能拿它当原图。
   // thumb 用最大一档封面变体（1200w）：与卡片封面同源，高分屏（DPR≥2）下
   // 浏览器选的正是这一档、已在缓存里，立即上屏；其余情况也只是一次几十 KB
-  // 的小请求，仍先于 6MB 原图上屏，原图下载完毕后在其上淡入
+  // 的小请求，仍先于原图上屏，原图下载完毕后在其上淡入
   const lightboxItems: LightboxItem[] = t.projects.cards.map((card, idx) => {
     const img = cardImage(idx);
     return {
@@ -137,8 +138,8 @@ function HomeContent() {
     };
   });
 
-  // 无损原图每张 6.4~7.7MB（3864×2176 直出分辨率），点开才开始下载要白等
-  // 数秒。两个预热入口：
+  // 高清原图（3864×2176 直出分辨率，WebP q90 单张约 0.5~1MB）在弱网点开仍需等待。
+  // 两个预热入口：
   // ① 画廊（#gallery）进入视口后按顺序预热全部原图——用户浏览插画的
   //    那几秒里下载大多已完成，点开即是秒开；② 桌面端鼠标悬停某张卡时
   //    立即预热那一张。省流量模式（Save-Data）不预热。
@@ -165,7 +166,7 @@ function HomeContent() {
         // 用户点开图片时不必再等一次网络往返。与动态 import 走同一模块图，
         // webpack 会复用已下载的实例，不会重复请求。
         void import("@/components/lightbox");
-        PROJECT_IMAGES.forEach((_, i) => {
+        CARD_IMAGE_NAMES.forEach((_, i) => {
           // 计时器 id 收进来，cleanup 时一并清——单页应用没有卸载路径，
           // 但 effect 重入（依赖变化）时旧计时器不该继续跑
           timers.push(window.setTimeout(() => prefetchFull(i), i * 2500));
@@ -180,8 +181,40 @@ function HomeContent() {
     };
   }, [prefetchFull]);
 
+  const footer = (
+    /* 页脚独立在 main 之外，自动构成顶级 contentinfo 地标；加一层暗底 + 轻模糊压住背景高光 */
+    <footer className="bg-black/45 py-8 border-t border-white/10 backdrop-blur-sm">
+      <div className="container mx-auto px-6 lg:px-8 max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-4">
+        {/* suppressHydrationWarning：静态导出下年份在构建时烤进 HTML，
+            跨自然年未重新构建时客户端会渲染当前年、与服务端不一致（React
+            #425）。这里刻意允许客户端年号覆盖——展示「今年」才是对的 */}
+        <p suppressHydrationWarning className="text-sm text-white/75 [text-shadow:0_1px_8px_rgba(0,0,0,0.8)]">© {new Date().getFullYear()} ForJiang</p>
+        <div className="flex items-center gap-4">
+          <Button aria-label="GitHub" href={CONTACTS.github} className="text-white hover:bg-white/10 hover:text-white">
+            <Github className="h-4 w-4" />
+          </Button>
+          <Button aria-label="Bilibili / 哔哩哔哩" href={CONTACTS.bilibili} className="text-white hover:bg-white/10 hover:text-white">
+            <BilibiliIcon className="h-4 w-4" />
+          </Button>
+          <Button aria-label="Pixiv" href={CONTACTS.pixiv} className="text-white hover:bg-white/10 hover:text-white">
+            <PixivIcon className="h-4 w-4" />
+          </Button>
+          <Button aria-label="X" href={CONTACTS.x} className="text-white hover:bg-white/10 hover:text-white">
+            <XIcon className="h-4 w-4" />
+          </Button>
+          <Button aria-label="Telegram" href={CONTACTS.telegram} className="text-white hover:bg-white/10 hover:text-white">
+            <TelegramIcon className="h-4 w-4" />
+          </Button>
+          <Button aria-label="Email" href={`mailto:${CONTACTS.email}`} className="text-white hover:bg-white/10 hover:text-white">
+            <Mail className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    </footer>
+  );
+
   return (
-    <SiteShell>
+    <SiteShell footer={footer}>
       {/* Hero Section */}
       <LiquidMetalHero
         badge={t.hero.badge}
@@ -292,94 +325,17 @@ function HomeContent() {
             subtitleDelay={0.35}
           />
 
-          {/* 真无限轮播：transform 驱动的轨道组件，支持触屏甩动、箭头和键盘
-              导航。末张→首张无缝循环，触屏甩动没有物理边界（原理与交互模型
-              见 components/ui/project-carousel.tsx 顶部注释）。卡片宽
-              min(30rem, 85vw) + shrink-0，居中吸附。 */}
-          <ProjectCarousel
-            count={t.skills.projects.items.length}
-            prevLabel={t.skills.projects.prevProject}
-            nextLabel={t.skills.projects.nextProject}
-          >
-            {/* 克隆份数必须与 ProjectCarousel 的 COPIES 一致（中间份 + 两侧缓冲）：
-                份数决定 SSR 出多少张卡的 DOM，3 份已覆盖无限循环的越界余量 */}
-            {[0, 1, 2]
-              .flatMap((copy) =>
-                t.skills.projects.items.map((proj, idx) => ({ copy, proj, idx }))
-              )
-              .map(({ copy, proj, idx }) => (
-                <EnterBlock
-                  // key 必须跨语言稳定：用项目名会让 React 在切换语言时把卡片
-                  // 连同里面的 RevealText 一起卸载重挂载，揭示动画重新从隐藏
-                  // 态播一遍。repo 地址两种语言一致且互不重复；copy 前缀区分
-                  // 各份克隆——同一张卡的各份各自持有独立的揭示状态
-                  key={`${copy}-${proj.repo}`}
-                  delay={idx * 0.1}
-                  className="w-[min(30rem,85vw)] shrink-0"
-                >
-                  <Card
-                    className={`group relative h-full flex flex-col overflow-hidden [contain:content] ${GLASS_CARD}`}
-                    onPointerMove={trackSpotlight}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="spotlight pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                    />
-                    <CardHeader className="relative z-10">
-                      <CardTitle className="text-white">
-                        <RevealText as="div" duration={0.5} blur={6}>
-                          {proj.name}
-                        </RevealText>
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="relative z-10 flex-1 flex flex-col gap-4">
-                      <RevealText
-                        as="p"
-                        
-                        duration={0.5}
-                        blur={6}
-                        className={`text-white/75 flex-1 ${BODY_SHADOW}`}
-                      >
-                        {proj.desc}
-                      </RevealText>
-                      <RevealText
-                        as="div"
-                        items={proj.tags.map((tag) => (
-                          <Badge key={tag} className={GLASS_TAG}>{tag}</Badge>
-                        ))}
-                        className="flex flex-wrap gap-2"
-                        
-                        duration={0.45}
-                        blur={6}
-                      />
-                      <div className="flex flex-wrap gap-3 pt-1">
-                        {/* 传 href 即渲染真实 <a>：可中键/右键新标签、可被爬取 */}
-                        <OriginButton
-                          tone="glass"
-                          href={proj.repo}
-                          className="h-9 px-3 text-xs"
-                        >
-                          <Github className="h-4 w-4" />
-                          <RevealText as="span" duration={0.45} blur={5}>
-                            GitHub
-                          </RevealText>
-                        </OriginButton>
-                        <OriginButton
-                          tone="glass"
-                          href={proj.demo}
-                          className="h-9 px-3 text-xs"
-                        >
-                          <ExternalLink className="h-4 w-4" />
-                          <RevealText as="span" duration={0.45} blur={5}>
-                            {t.skills.projects.demoCta}
-                          </RevealText>
-                        </OriginButton>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </EnterBlock>
-              ))}
-          </ProjectCarousel>
+          {/* 音乐专辑切歌风格九宫格菜单：左侧「正在播放」主舞台，右侧 3×3 九宫格曲目菜单（第 10 项跨栏收尾） */}
+          <EnterBlock delay={0.1}>
+            <ProjectAlbumMenu
+              items={t.skills.projects.items}
+              demoCta={t.skills.projects.demoCta}
+              prevLabel={t.skills.projects.prevProject}
+              nextLabel={t.skills.projects.nextProject}
+              nowPlayingLabel={t.skills.projects.nowPlaying}
+              trackListLabel={t.skills.projects.trackListLabel}
+            />
+          </EnterBlock>
         </div>
       </section>
 
@@ -540,7 +496,7 @@ function HomeContent() {
             <div className="flex flex-col sm:flex-row flex-wrap gap-4 justify-center pt-4">
               <OriginButton
                 tone="solid"
-                onClick={() => window.location.href = `mailto:${CONTACTS.email}`}
+                href={`mailto:${CONTACTS.email}`}
               >
                 <Mail className="h-4 w-4" />
                 <RevealText as="span" duration={0.45} blur={5}>
@@ -549,7 +505,7 @@ function HomeContent() {
               </OriginButton>
               <OriginButton
                 tone="glass"
-                onClick={() => window.open(CONTACTS.github, "_blank")}
+                href={CONTACTS.github}
               >
                 <Github className="h-4 w-4" />
                 <RevealText as="span" duration={0.45} blur={5}>
@@ -558,7 +514,7 @@ function HomeContent() {
               </OriginButton>
               <OriginButton
                 tone="glass"
-                onClick={() => window.open(CONTACTS.bilibili, "_blank")}
+                href={CONTACTS.bilibili}
               >
                 <BilibiliIcon className="h-4 w-4" />
                 <RevealText as="span" duration={0.45} blur={5}>
@@ -567,7 +523,7 @@ function HomeContent() {
               </OriginButton>
               <OriginButton
                 tone="glass"
-                onClick={() => window.open(CONTACTS.pixiv, "_blank")}
+                href={CONTACTS.pixiv}
               >
                 <PixivIcon className="h-4 w-4" />
                 <RevealText as="span" duration={0.45} blur={5}>
@@ -576,7 +532,7 @@ function HomeContent() {
               </OriginButton>
               <OriginButton
                 tone="glass"
-                onClick={() => window.open(CONTACTS.x, "_blank")}
+                href={CONTACTS.x}
               >
                 <XIcon className="h-4 w-4" />
                 <RevealText as="span" duration={0.45} blur={5}>
@@ -585,7 +541,7 @@ function HomeContent() {
               </OriginButton>
               <OriginButton
                 tone="glass"
-                onClick={() => window.open(CONTACTS.telegram, "_blank")}
+                href={CONTACTS.telegram}
               >
                 <TelegramIcon className="h-4 w-4" />
                 <RevealText as="span" duration={0.45} blur={5}>
@@ -607,41 +563,6 @@ function HomeContent() {
           onNavigate={setViewing}
         />
       )}
-
-      {/* Footer */}
-      {/* 页脚是唯一没有 bg-black 蒙层的区块，液态金属的镜面高光扫过时
-          版权文字（text-white/75）会被完全淹没——实测背景峰值 193 高于文字
-          本身亮度。加一层暗底 + 轻模糊把它压住。 */}
-      {/* role="contentinfo"：footer 在 <main> 内，默认不构成 contentinfo
-          地标，读屏用户少一个「直达页脚」的入口 */}
-      <footer role="contentinfo" className="bg-black/45 py-8 border-t border-white/10 backdrop-blur-sm">
-        <div className="container mx-auto px-6 lg:px-8 max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-4">
-          {/* suppressHydrationWarning：静态导出下年份在构建时烤进 HTML，
-              跨自然年未重新构建时客户端会渲染当前年、与服务端不一致（React
-              #425）。这里刻意允许客户端年号覆盖——展示「今年」才是对的 */}
-          <p suppressHydrationWarning className="text-sm text-white/75 [text-shadow:0_1px_8px_rgba(0,0,0,0.8)]">© {new Date().getFullYear()} ForJiang</p>
-          <div className="flex items-center gap-4">
-            <Button aria-label="GitHub" className="text-white hover:bg-white/10 hover:text-white" onClick={() => window.open(CONTACTS.github, "_blank")}>
-              <Github className="h-4 w-4" />
-            </Button>
-            <Button aria-label="Bilibili / 哔哩哔哩" className="text-white hover:bg-white/10 hover:text-white" onClick={() => window.open(CONTACTS.bilibili, "_blank")}>
-              <BilibiliIcon className="h-4 w-4" />
-            </Button>
-            <Button aria-label="Pixiv" className="text-white hover:bg-white/10 hover:text-white" onClick={() => window.open(CONTACTS.pixiv, "_blank")}>
-              <PixivIcon className="h-4 w-4" />
-            </Button>
-            <Button aria-label="X" className="text-white hover:bg-white/10 hover:text-white" onClick={() => window.open(CONTACTS.x, "_blank")}>
-              <XIcon className="h-4 w-4" />
-            </Button>
-            <Button aria-label="Telegram" className="text-white hover:bg-white/10 hover:text-white" onClick={() => window.open(CONTACTS.telegram, "_blank")}>
-              <TelegramIcon className="h-4 w-4" />
-            </Button>
-            <Button aria-label="Email" className="text-white hover:bg-white/10 hover:text-white" onClick={() => window.location.href = `mailto:${CONTACTS.email}`}>
-              <Mail className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      </footer>
     </SiteShell>
   );
 }

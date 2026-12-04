@@ -223,14 +223,16 @@ export default function OriginButton({
   // 按下缩小反馈交给 CSS :active（globals.css 的 .origin-press），无 JS 参与
   const pressClass = isDisabled ? undefined : "origin-press";
 
+  const isMailto = Boolean(href?.startsWith("mailto:"));
+
   return href ? (
     <a
       {...(extraProps as React.AnchorHTMLAttributes<HTMLAnchorElement>)}
       {...shared}
       className={cn(shared.className, pressClass)}
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      target={isMailto ? undefined : "_blank"}
+      rel={isMailto ? undefined : "noopener noreferrer"}
       ref={nodeRef as React.Ref<HTMLAnchorElement>}
     >
       {fill}

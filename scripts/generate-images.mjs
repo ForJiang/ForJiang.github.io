@@ -7,18 +7,18 @@
  * 生成移动端/桌面端响应式图片变体。
  *
  * 用法（需要 sharp）：
- *   npm i -D sharp && node scripts/generate-images.mjs
+ *   npm i --no-save sharp && node scripts/generate-images.mjs
  *
- * 输入：一个母版文件，母版把无损原图缩到 FULL_W 宽存成 WebP lossless
- *       （`public/images/<name>.src`，脚本按 .png → .jpg 顺序探测）。
- * 输出：① `<name>-full-<hash8>.webp`  无损原图，灯箱查看高清图用
+ * 输入：优先探测原生原图 `public/images/<name>.<png|jpg|webp>`（按 .png → .jpg → .webp），
+ *       若无新原图则回退读取既有 `<name>-full-*.webp` 并跳过二次重编码，保证重跑幂等。
+ * 输出：① `<name>-full-<hash8>.webp`  WebP q90 高清图（灯箱查看原图用）
  *       ② `<name>-<480|800|1200>-<hash8>.<avif|webp>`  封面卡片 srcset
- *       ③ lib/image-variants.ts（页面引用的清单）
+ *       ③ lib/image-variants.ts（页面引用的清单，并自动清理旧哈希孤儿变体）
  *
  * 只做一次，不参与线上构建：CI 直接使用已生成的产物文件。
  *
  * 母版宽度：曾为省体积缩到 2400（四张 11.7MB）；2026-10 起按用户要求改为
- * 1:1 存 ComfyUI 直出分辨率（3864×2176，四张无损约 27MB），灯箱看到的
+ * 1:1 存 ComfyUI 直出分辨率（3864×2176，WebP q90 后四张约 2.8MB），灯箱看到的
  * 就是原图本尊。卡片变体从母版缩放，避免「有损之上再有损」。
  */
 import { readdir, readFile, writeFile, unlink } from "node:fs/promises";
@@ -47,27 +47,25 @@ try {
 }
 
 async function findMaster(name) {
-  // 优先用已生成的 full 无损图当母版：重跑脚本时不再需要保留原始 PNG。
-  // readdir 的顺序跟文件系统相关，多个 full 候选（换图后旧文件没清）时
-  // 选择会不确定——排序后取第一个，保证任何机器上重跑结果一致。
+  // 优先探测新放入的原生母版（.png → .jpg → .webp）：若目录里放了新原图，立即覆盖生效
+  for (const ext of [".png", ".jpg", ".webp"]) {
+    try {
+      const p = path.join(SRC, name + ext);
+      const buf = await readFile(p);
+      if (buf.length) return { path: p, buf, isExistingFull: false };
+    } catch {
+      /* 不存在就试下一个扩展名 */
+    }
+  }
+  // 无新原图时回退用已生成的 -full-*.webp，排序取首以保证结果确定且不二次重编码
   const fulls = (await readdir(SRC))
     .filter((f) => f.startsWith(`${name}-full-`) && f.endsWith(".webp"))
     .sort();
   for (const f of fulls) {
     const buf = await readFile(path.join(SRC, f));
-    if (buf.length) return { path: path.join(SRC, f), buf };
+    if (buf.length) return { path: path.join(SRC, f), buf, isExistingFull: true };
   }
-  // 换了新原图时：把原图放进 public/images/ 就行
-  for (const ext of [".png", ".webp", ".jpg"]) {
-    try {
-      const p = path.join(SRC, name + ext);
-      const buf = await readFile(p);
-      if (buf.length) return { path: p, buf };
-    } catch {
-      /* 不存在就试下一个扩展名 */
-    }
-  }
-  throw new Error(`找不到 ${name} 的母版（试过 -full-*.webp、.png/.webp/.jpg）`);
+  throw new Error(`找不到 ${name} 的母版（试过 .png/.jpg/.webp 与 -full-*.webp）`);
 }
 
 const out = [];
@@ -75,21 +73,25 @@ const out = [];
 for (const name of NAMES) {
   const master = await findMaster(name);
 
-  // 母版：等比缩到 FULL_W（源图不足这个宽度时保持原生宽，放大只费体积不出细节），
-  // WebP quality 90（有损——肉眼与无损难辨，但单张从 ~7MB 降到 ~1.5MB；
-  // 曾用 lossless，四张 27.8MB 对弱网灯箱加载过重，2026-10 改有损）
-  const srcMeta = await sharp(master.buf).metadata();
-  const fullW = Math.min(FULL_W, srcMeta.width);
-  const full = await sharp(master.buf).resize({ width: fullW }).webp({ quality: 90 }).toBuffer();
+  // 若母版已是生成的 -full-*.webp，直接复用字节不再做 WebP q90 二次有损重编码（真正幂等）
+  const full = master.isExistingFull
+    ? master.buf
+    : await (async () => {
+        const srcMeta = await sharp(master.buf).metadata();
+        const fullW = Math.min(FULL_W, srcMeta.width);
+        return sharp(master.buf).resize({ width: fullW }).webp({ quality: 90 }).toBuffer();
+      })();
   const fullHash = createHash("sha256").update(full).digest("hex").slice(0, 8);
   const fullFile = `${name}-full-${fullHash}.webp`;
-  await writeFile(path.join(SRC, fullFile), full);
+  if (!master.isExistingFull || path.basename(master.path) !== fullFile) {
+    await writeFile(path.join(SRC, fullFile), full);
+  }
   const fullMeta = await sharp(full).metadata();
   console.log(`${fullFile}  ${(full.length / 1024 / 1024).toFixed(2)}MB  (${fullMeta.width}x${fullMeta.height})`);
 
   const entry = { name, width: fullMeta.width, height: fullMeta.height, avif: [], webp: [], fullFile };
 
-  // 封面变体从母版缩放，不在有损结果上二次压缩
+  // 封面变体统一从 full 母版一次缩出
   for (const w of WIDTHS) {
     for (const [fmt, q] of [["avif", AVIF_Q], ["webp", WEBP_Q]]) {
       const data = await sharp(full).resize({ width: w }).toFormat(fmt, { quality: q }).toBuffer();
