@@ -1,6 +1,6 @@
 # 项目接力文档 — Personal Website
 
-> 最后更新：2026-12-04 | 同步十项目九宫格专辑菜单与 P0–P3 巡检修复（基于 e7c9401 拆解修复）
+> 最后更新：2026-12-04 | 同步 11 个实战项目（含 `/momotalk` 静态托管）、`RevealText` 整行揭示修复、性能与滚动交互优化、项目元数据去耦及内置测试套件（基于 `464efae` 拆解修复）
 > Commit: 见 git log（本文末「Git 历史摘要」）
 
 ---
@@ -47,21 +47,28 @@ personal-website/
 │       ├── badge.tsx / button.tsx / card.tsx   # shadcn/ui 组件 (已裁掉未用变体，Button 支持 href 真实 <a>)
 │       ├── liquid-metal-hero.tsx               # Hero 区 (居中平衡占位 + 双 CTA)
 │       ├── origin-button.tsx                   # 指针扩散填充按钮
-│       ├── project-album-menu.tsx              # 上方大展示 + 下方三行渐暗竖向滚轮切歌菜单
-│       └── reveal-text.tsx                     # 逐字模糊上浮揭示动画 (纯 CSS transition)
-├── lib/
-│   ├── favicon-inline.ts         # 主图标的圆角 PNG 内联 data URI
-│   ├── i18n.ts                   # 四语（zh / en / ja / zh-TW）文案字典 + 10 个实战项目数据
-│   ├── image-variants.ts         # 由脚本生成的图片变体清单
-│   ├── ui-kit.ts                 # 全站共用样式常量 + rAF 合批卡片 spotlight 追踪
-│   ├── use-in-view.ts            # 单例 IntersectionObserver「进入视口一次」钩子
-│   └── utils.ts                  # cn() 工具函数
-├── public/
-│   ├── favicon-<hash8>.jpg / favicon-rounded-<hash8>.png   # apple-touch / 高分辨率图标
-│   └── images/                   # 4 张插画的 3864×2176 WebP q90 原图（约 2.8MB）+ AVIF/WebP 封面变体
-├── assets/
-│   └── favicon-master.png       # 图标/分享卡源图（故意不进 public/：运行时无请求）
-├── scripts/generate-images.mjs   # 母版 → 响应式变体生成脚本 (需 --no-save 装 sharp)
+│   │   ├── project-album-menu.tsx              # 上方大展示 + 下方三行渐暗竖向滚轮切歌菜单（11 项）
+│   │   └── reveal-text.tsx                     # 整行/逐字模糊上浮揭示动画 (纯 CSS transition，默认 stagger=0)
+│   ├── lib/
+│   │   ├── favicon-inline.ts         # 主图标的圆角 PNG 内联 data URI
+│   │   ├── i18n.ts                   # 四语（zh / en / ja / zh-TW）文案字典 + 11 个实战项目文案
+│   │   ├── image-variants.ts         # 由脚本生成的图片变体清单
+│   │   ├── origin-math.ts            # OriginButton 指针覆盖圆径几何计算
+│   │   ├── projects.ts               # 11 个项目单一事实源（repo/demo）与曲目步进纯函数
+│   │   ├── reveal-units.ts           # RevealText 码点拆字与 BLUR_UNIT_CAP 常量
+│   │   ├── ui-kit.ts                 # 全站共用样式常量 + rAF 合批卡片 spotlight 追踪
+│   │   ├── use-in-view.ts            # 单例 IntersectionObserver「进入视口一次」钩子
+│   │   └── utils.ts                  # cn() 工具函数
+│   ├── public/
+│   │   ├── favicon-<hash8>.jpg / favicon-rounded-<hash8>.png   # apple-touch / 高分辨率图标
+│   │   ├── images/                   # 4 张插画的 3864×2176 WebP q90 原图（约 2.76MB，连变体共 3.44MB）
+│   │   └── momotalk/                 # 静态托管 MomoTalk v1.30.1 Web 版（17.65MB，含 AI/语音扩展）
+│   ├── assets/
+│   │   └── favicon-master.png       # 图标/分享卡源图（故意不进 public/：运行时无请求）
+│   ├── scripts/
+│   │   ├── generate-images.mjs       # 母版 → 响应式变体生成脚本 (需 --no-save 装 sharp)
+│   │   └── run-tests.mjs             # 零新增依赖测试运行器（tsc 编译 + node --test）
+│   ├── tests/                        # 单元测试与静态导出产物契约回归套件
 ├── README.md / RELAY.md          # 项目文档 (README 是主文档，坑与实测都在里面)
 ├── components.json                # shadcn/ui 配置
 ├── next.config.js                 # output:"export", images.unoptimized
@@ -81,7 +88,7 @@ personal-website/
 |------|------|
 | `about` | 玻璃拟态自我介绍面板，高中生/学习者身份 |
 | `skills` | 技术栈分组卡片（前端与可视化 / 浏览器端 AI 与媒体 / 工程与算法） |
-| `projects` | 上方大面积当前项目展示 + 下方三行渐暗竖向滚轮切歌菜单（10 个离线工具，每次仅显示 3 项，支持滚轮/触屏/点击/方向键切歌） |
+| `projects` | 上方大面积当前项目展示 + 下方三行渐暗竖向滚轮切歌菜单（11 个离线工具，每次仅显示 3 项，支持滚轮边界放行/触屏水平滑切/点击/方向键切歌） |
 | `gallery` | AI 插画卡片（4 张，封面固定 16:9，点击开灯箱） |
 | `videos` | 视频点击播放：封面 WebP + 播放键，点击注入 autoplay 播放器（iframe，1440px 上限） |
 | `contact` | 邮件 / GitHub / Bilibili / Pixiv / X / Telegram 六个真实 `<a>` 链接 + 页脚同款图标 |
@@ -212,15 +219,16 @@ a4c401e fix: 中文逐字之间的多余间距——reveal-gap 按源文本空�
 | Hero 区 | ✅ | components/ui/liquid-metal-hero.tsx | 标题居中占位 + 双行动按钮 |
 | 关于我 | ✅ | app/page.tsx, lib/i18n.ts | 高中生身份, 玻璃面板 |
 | 技能展示 | ✅ | app/page.tsx, lib/i18n.ts | 3 组卡片, 按真实项目技术栈 |
-| 实战项目菜单 | ✅ | components/ui/project-album-menu.tsx | 10 个项目，上方正在播放大舞台 + 下方三行渐暗竖向菜单，支持鼠标滚轮/触屏/方向键切歌 |
-| AI 插画 + 灯箱 | ✅ | app/page.tsx, components/lightbox.tsx | 4 张插画, 16:9 封面, 原图 1:1 WebP q90（3864×2176，约 2.8MB） |
+| 实战项目菜单 | ✅ | components/ui/project-album-menu.tsx, lib/projects.ts | 11 个项目，上方正在播放大舞台 + 下方三行渐暗竖向菜单（90ms 冷却+边界放行页面滚动，触屏水平滑切） |
+| AI 插画 + 灯箱 | ✅ | app/page.tsx, components/lightbox.tsx | 4 张插画, 16:9 封面, 原图 1:1 WebP q90（3864×2176，约 2.76MB；useMemo+URL 收窄依赖） |
 | 视频板块 | ✅ | app/page.tsx, app/layout.tsx | B 站外链播放器, 点击注入 + preconnect |
 | 联系方式 | ✅ | app/page.tsx | 邮件/GitHub/Bilibili/Pixiv/X/Telegram 真实 `<a>` 链接 |
 | 四语切换 | ✅ | components/language-context.tsx | 默认英文, localStorage 持久化（含异常捕获） |
-| GitHub Pages 部署 | ✅ | .github/workflows/deploy.yml | Actions 自动构建部署 |
-| 逐字揭示动画 | ✅ | components/ui/reveal-text.tsx | 纯 CSS transition + 单例 IO, 按源文本空格决定间距 |
+| GitHub Pages 部署 | ✅ | .github/workflows/deploy.yml | Actions 自动构建部署（含 `/momotalk/` 静态子应用，`public/` 共 21.21MB） |
+| 文字揭示动画 | ✅ | components/ui/reveal-text.tsx, lib/reveal-units.ts | 纯 CSS transition + 单例 IO，默认 stagger=0 整行揭示 |
 | 深色主题 | ✅ (设计决策) | — | 单一深色主题, 切换已移除 |
-| SEO/元数据 | ✅ | app/layout.tsx, app/sitemap.ts, app/robots.ts, public/og-image.jpg | title/description（十个工具）/favicon/theme-color + OpenGraph/Twitter Card + sitemap.xml/robots.txt |
+| SEO/元数据 | ✅ | app/layout.tsx, app/sitemap.ts, app/robots.ts, public/og-image.jpg | title/description（十一个工具）/favicon/theme-color + OpenGraph/Twitter Card + sitemap.xml(`/` 与 `/momotalk/`)/robots.txt |
+| 自动化测试 | ✅ | scripts/run-tests.mjs, tests/, tsconfig.test.json | `npm test` 零新增依赖覆盖核心纯逻辑与构建产物契约 |
 | 无障碍 | ✅ | components/site-shell.tsx, app/globals.css, components/lightbox.tsx | skip-nav 越过导航直达 #main + footer 独立地标 + 统一 :focus-visible + 灯箱焦点锁 + noscript 含图片揭示 |
 | 子页面/路由 | ❌ 不做 | — | 用户要求保持单页滚动, 不拆子路由 |
 | npm audit | ⚠️ 6 项 (5 high + 1 critical) | tailwindcss 3.4.19（braces 链）+ next 14.2.35 | 已处置：13→6（见下）；剩余两条均需破坏性大版本升级，适用性分析后决定不做 |
@@ -238,7 +246,7 @@ a4c401e fix: 中文逐字之间的多余间距——reveal-gap 按源文本空�
 9. **行距收口在 globals.css 且必须 `!important`** — Tailwind 字号工具类自带 1.1 行高，元素选择器压不过；`p` 1.625 / `h1~h4` 1.375 是全站唯一出处
 10. **注水一致性** — 首帧语言由 `layout.tsx` 的 `<html lang>` 与 `language-context.tsx` 的 `useState` 初值共同决定，两边必须同为 `en`；同理 reveal 动画参数全部经 CSS 变量在 render 时算好下发，不在客户端读 `window` 尺寸之类首帧才有的数据
 11. **单页结构 / 无 basePath** — 部署在用户主站根路径，不要加 `basePath` 或 `trailingSlash`；不要重新拆 /skills、/projects 子路由
-12. **用户对 Emoji 的偏好** — README 与简介（meta description + 仓库 description）零 Emoji；网页正文的技能分组徽章保留 🎨/🧠/🛠️，别改成别的
+12. **用户对 Emoji 的偏好** — 全站零 Emoji 原则：README、meta description、仓库 description 与技能分组标题均不带 Emoji（`2bfc8b9` 已清理旧版技能标题 emoji，仅联系区副标题保留文末火箭图标）
 13. **别把动画库请回来** — 全站动画（逐字揭示、区块入场、按钮填充、灯箱进出）都是纯 CSS + 一个自写 IO 钩子；曾经用 framer-motion，2026-10 移除。新增动画先考虑一行 CSS；「重新引入 framer」会把 First Load JS 拖回 146kB
 14. **自定义手势/拖拽组件前先看「指针捕获」三连坑**（2026-10-01 实测修过两次，详见 README 第 9、15 条）：① `setPointerCapture` 会把后续指针事件与最终 `click` 全部重定向到捕获元素 → 落在内部按钮上的点击必须 `closest("a, button")` 提前 return；② 「拖拽过就吞 click」的抑制标记，复位要写在该 return **之前**，否则一次甩动后所有内部链接永久失效；③ 手势面只能覆盖自己那块（轮播轨道、灯箱图片），别铺到「点这里要关」的遮罩上——那次 click 会被重定向进带 `stopPropagation` 的图片容器。改完用 Playwright WebKit + 移动视口实测（「先甩动再点链接」必测）
 
@@ -259,7 +267,7 @@ a4c401e fix: 中文逐字之间的多余间距——reveal-gap 按源文本空�
 
 ### P2 — 功能扩展
 4. ~~升级 next 大版本以消掉 npm audit 告警~~ → 2026-10-10 评估后**决定不做**，理由与已做处置：
-   - **已做（非破坏性，13→6 项）**：`npm audit fix` 修 source-map-js；直接升 devDep `postcss ^8.5.22` + `overrides` 强制 `postcss ^8.5.22`（next 14.2.35 把 postcss 精确钉在 8.4.31，只有 override 能带动它的嵌套副本）、`postcss-selector-parser ^7.1.6`、`glob ^10.5.0`。**验证：CSS 产物 23720 字节逐字节一致、类名集合一致、lint 与 45 项回归全过**。
+   - **已做（非破坏性，13→6 项）**：`npm audit fix` 修 source-map-js；直接升 devDep `postcss ^8.5.22` + `overrides` 强制 `postcss ^8.5.22`（next 14.2.35 把 postcss 精确钉在 8.4.31，只有 override 能带动它的嵌套副本）、`postcss-selector-parser ^7.1.6`、`glob ^10.5.0`。**验证：CSS 产物 23720 字节逐字节一致、类名集合一致、lint 全过（现已补齐入库 `npm test` 回归套）**。
    - **剩余 6 项的两个根**：① tailwindcss 3.4.19 → chokidar/micromatch/fast-glob → **braces 栈耗尽 DoS——上游至今没有出修复版**（advisory 的 first_patched_version 为空），整个 3.x 线无解，只能整体换 tailwind 4（CSS-first 配置，破坏性重写）；② next 14.2.35 的 20+ 条告警**全部是服务端运行时 CVE**（Image Optimizer、RSC 反序列化、Server Actions、rewrites、Middleware、响应缓存……），修复版全在 15.5.10+/16.x。
    - **为什么不适用**：本站是 `output: "export"` 纯静态导出，部署在 GitHub Pages——**运行期没有任何 Next 服务器**，上述功能一个都不存在（images 已设 `unoptimized`、无 middleware/rewrites/server actions、无 RSC 运行时；唯一内联脚本是无动态输入的固定串）。构建发生在 CI、源码可信。唯一碰到产物的「beforeInteractive 脚本 XSS」也要求「不可信输入」，本站不成立。
    - **结论**：升 next 15/16（连带 React 19、Tailwind 4）是纯破坏性迁移，对本部署**零运行时收益**，留待用户拍板；真要做时的路径：先锁当前 commit，迁移后用 45 项回归 + 产物比对兜底。

@@ -8,8 +8,8 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Github, Mail, ExternalLink } from "lucide-react";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { Github, Mail } from "lucide-react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { PROJECT_IMAGES, IMAGE_SIZES } from "@/lib/image-variants";
 import { PixivIcon, XIcon, BilibiliIcon, TelegramIcon } from "@/components/brand-icons";
 import type { LightboxItem } from "@/components/lightbox";
@@ -128,15 +128,19 @@ function HomeContent() {
   // thumb 用最大一档封面变体（1200w）：与卡片封面同源，高分屏（DPR≥2）下
   // 浏览器选的正是这一档、已在缓存里，立即上屏；其余情况也只是一次几十 KB
   // 的小请求，仍先于原图上屏，原图下载完毕后在其上淡入
-  const lightboxItems: LightboxItem[] = t.projects.cards.map((card, idx) => {
-    const img = cardImage(idx);
-    return {
-      src: img?.full ?? "",
-      thumb: (img && img.webp[img.webp.length - 1]?.path) || img?.fallback || "",
-      title: card.title,
-      desc: card.desc,
-    };
-  });
+  const lightboxItems: LightboxItem[] = useMemo(
+    () =>
+      t.projects.cards.map((card, idx) => {
+        const img = cardImage(idx);
+        return {
+          src: img?.full ?? "",
+          thumb: (img && img.webp[img.webp.length - 1]?.path) || img?.fallback || "",
+          title: card.title,
+          desc: card.desc,
+        };
+      }),
+    [t.projects.cards],
+  );
 
   // 高清原图（3864×2176 直出分辨率，WebP q90 单张约 0.5~1MB）在弱网点开仍需等待。
   // 两个预热入口：
@@ -238,11 +242,10 @@ function HomeContent() {
                 {t.about.badge}
               </RevealText>
             </Badge>
-            {/* 面板是整体淡入，逐字揭示排在其后，避免两层位移动画叠加 */}
+            {/* 面板是整体淡入，整行揭示排在其后，避免两层位移动画叠加 */}
             <RevealText
               as="h2"
               delay={0.45}
-              
               duration={0.65}
               className={`mx-auto max-w-2xl text-3xl md:text-4xl font-bold tracking-tight ${TEXT_SHADOW}`}
             >
@@ -253,7 +256,6 @@ function HomeContent() {
                 key={idx}
                 as="p"
                 delay={0.7 + idx * 0.12}
-                
                 duration={0.5}
                 blur={6}
                 className={`text-lg text-white/80 ${BODY_SHADOW}`}
@@ -303,7 +305,6 @@ function HomeContent() {
                         <Badge key={tag} className={GLASS_TAG}>{tag}</Badge>
                       ))}
                       className="flex flex-wrap gap-2"
-                      
                       duration={0.45}
                       blur={6}
                     />
@@ -426,7 +427,6 @@ function HomeContent() {
                     <CardContent className="flex flex-col gap-2 p-5 pt-0">
                       <RevealText
                         as="p"
-                        
                         duration={0.5}
                         blur={6}
                         className={`text-sm text-white/70 ${BODY_SHADOW}`}
@@ -478,7 +478,6 @@ function HomeContent() {
             <RevealText
               as="h2"
               delay={0.45}
-              
               duration={0.65}
               className={`text-3xl md:text-4xl font-bold tracking-tight ${TEXT_SHADOW}`}
             >
@@ -487,7 +486,6 @@ function HomeContent() {
             <RevealText
               as="p"
               delay={0.65}
-              
               duration={0.5}
               blur={6}
               className={`text-lg text-white/80 ${BODY_SHADOW}`}

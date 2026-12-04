@@ -57,7 +57,7 @@ export default function LiquidMetalHero({
                 {/* 徽章排在标题之后出现（用户要求）：标题 0.05s 起、0.75s 的
                     逐字在 0.8s 收尾，徽章从 0.85s 接上。visibility:hidden 的
                     隐藏态不占布局变化，徽章晚出现不会让标题闪位 */}
-                <RevealText as="span" delay={0.85} stagger={0.03} duration={0.55} blur={8}>
+                <RevealText as="span" delay={0.85} duration={0.55} blur={8}>
                   {badge}
                 </RevealText>
               </Badge>
@@ -65,12 +65,11 @@ export default function LiquidMetalHero({
           )}
 
           <div className="space-y-6">
-            {/* Hero 标题是一次性入场（非滚动触发），逐字揭示用 delay 排成
+            {/* Hero 标题是一次性入场（非滚动触发），整行揭示用 delay 排成
                 标题 → 徽章 → 副标题 → 按钮 的顺序 */}
             <RevealText
               as="h1"
               delay={0.05}
-              stagger={0.045}
               duration={0.75}
               blur={12}
               className="text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-bold text-white tracking-tight [text-shadow:0_2px_24px_rgba(0,0,0,0.9),0_0_10px_rgba(0,0,0,0.7)]"
@@ -82,7 +81,6 @@ export default function LiquidMetalHero({
               <RevealText
                 as="p"
                 delay={1.05}
-                stagger={0.03}
                 duration={0.65}
                 blur={8}
                 className="max-w-3xl mx-auto text-xl sm:text-2xl text-white/85 [text-shadow:0_2px_14px_rgba(0,0,0,0.9),0_0_8px_rgba(0,0,0,0.6)]"
@@ -110,7 +108,7 @@ export default function LiquidMetalHero({
                 onClick={onPrimaryCtaClick}
                 className="shadow-2xl text-lg px-8 h-12 font-semibold"
               >
-                <RevealText as="span" stagger={0.03} duration={0.5} blur={6}>
+                <RevealText as="span" duration={0.5} blur={6}>
                   {primaryCtaLabel}
                 </RevealText>
               </OriginButton>
@@ -123,7 +121,7 @@ export default function LiquidMetalHero({
                   onClick={onSecondaryCtaClick}
                   className="backdrop-blur-md text-lg px-8 h-12 font-semibold"
                 >
-                  <RevealText as="span" stagger={0.03} duration={0.5} blur={6}>
+                  <RevealText as="span" duration={0.5} blur={6}>
                     {secondaryCtaLabel}
                   </RevealText>
                 </OriginButton>

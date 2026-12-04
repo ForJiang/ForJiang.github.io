@@ -4,7 +4,7 @@
 >
 > Personal homepage: eleven offline-capable static web tools + AI art & videos
 
-基于 **Next.js 14 + TypeScript + Tailwind CSS** 的个人主页：技能与插画之外，收录十一个纯静态、可离线使用的网页工具——RVC 声音克隆、图片元数据清除器、图生 3D 高斯泼溅、函数图像生成器、hello 手写动画演示、文件加密系统、无世界时钟、AR 取景器、AL-1S 爱丽丝终端、Token 可视化、MomoTalk 桃信。全站使用 [Paper Design 的 LiquidMetal 流体金属着色器](https://shaders.paper.design) 做固定背景；**全站没有任何动画库**——逐字揭示、区块入场、按钮填充、灯箱进出全部是纯 CSS transition/animation，进入视口的触发由一个 20 行的自写 IntersectionObserver 钩子完成（`lib/use-in-view.ts`），动画库清退的原因与过程见「Safari 性能专项」和坑 8。
+基于 **Next.js 14 + TypeScript + Tailwind CSS** 的个人主页：技能与插画之外，收录十一个纯静态、可离线使用的网页工具——RVC 声音克隆、图片元数据清除器、图生 3D 高斯泼溅、函数图像生成器、hello 手写动画演示、文件加密系统、无世界时钟、AR 取景器、AL-1S 爱丽丝终端、Token 可视化、MomoTalk 桃信。全站使用 [Paper Design 的 LiquidMetal 流体金属着色器](https://shaders.paper.design) 做固定背景；**全站没有任何动画库**——文字揭示、区块入场、按钮填充、灯箱进出全部是纯 CSS transition/animation，进入视口的触发由一个 20 行核心逻辑的自写 IntersectionObserver 钩子完成（`lib/use-in-view.ts`），动画库清退的原因与过程见「Safari 性能专项」和坑 8。
 
 线上地址：**https://forjiang.github.io**
 
@@ -30,7 +30,7 @@
 
 - 液态金属着色器全站固定背景（`@paper-design/shaders-react`），滚动全程可见、不随地址栏伸缩而变形位移
 - 白色鼠标流光轨迹特效（遵循 `prefers-reduced-motion`）
-- 全站文字逐字揭示：每个单元从「透明 + 下移 +（短文本）模糊」过渡到清晰位置，按 stagger 错峰，滚动进入视口时触发。**纯 CSS transition 驱动**（合成器动画），触发用自写 IO 钩子（`components/ui/reveal-text.tsx` + `lib/use-in-view.ts`）。间距只在源文本真有空白的位置出现——汉字之间不加、英文词间与中英文交界保留（见下面第 13 条）
+- 全站文字揭示：默认 `stagger = 0`（整行同时从「透明 + 下移 +（短文本）模糊」过渡到清晰位置），避免长句逐字出现断句并减少数百个多余 `<span>` 节点；当显式传入 `stagger > 0` 时按字/词错峰，滚动进入视口时触发。**纯 CSS transition 驱动**（合成器动画），触发与拆字统计分别在 `lib/use-in-view.ts` 与 `lib/reveal-units.ts`（`components/ui/reveal-text.tsx`）。间距只在源文本真有空白的位置出现——汉字之间不加、英文词间与中英文交界保留（见下面第 13 条）
 - 区块级入场（卡片 / 面板 / 徽章的淡入上浮）同样是纯 CSS：`components/enter-block.tsx` 包装进入视口播一次，时长与错峰经 CSS 变量下发；Hero 按钮组用 `animation + both` 填充，样式表生效即排队、不等注水（globals.css 的 `.rise-in`）
 - 四语言切换：简体中文 / English / 日本語 / 繁體中文（**默认英文**，通过导航语言菜单直接切换，手动切换后记住选择，不再跟随浏览器语言）
 - 全站行距统一收口在 `globals.css`：正文 `p` 1.625、标题 `h1~h4` 1.375——用 `!important` 压过 Tailwind 字号工具类自带的 1.1 行高（两行中文原本挤成一团），全站一个出处
@@ -38,9 +38,9 @@
 - 点击封面图打开全屏灯箱：**立即显示已缓存的封面变体（轻模糊过渡）**，3864×2176 **ComfyUI 直出分辨率**的 WebP 原图（q90 有损，单张 ~0.5-1MB）在后台下载、就绪后淡入盖住它（分辨率仍 1:1 直出；2026-10 起改有损压缩，肉眼与无损难辨但弱网加载从 7MB 降到 ~1MB）。图片**左右滑动切换**（也可以用键盘方向键），底部是「上一张 / 页码 / 下一张」合成的一行居中控件，**不自动播放**——切换只由用户操作触发；**点遮罩暗处 / Esc / 右上角 X 都能关**。原图还有两级预热：画廊进入视口后按顺序预载全部原图，桌面端悬停卡片立即预载该张，翻页时相邻原图也已预载——省流量模式（Save-Data）不预热。**原图下载失败不卡死**：转圈停、模糊褪去，清晰封面常驻当正片看（退出通道照常）——失败可能比 React 的 effect 到得还快（弱网、同 URL 负面缓存），所以加载完成态由 effect 统一判据（`complete` + `naturalWidth`）而非只靠 `onError`。灯箱代码本身按需加载（`dynamic`），画廊进入视口时顺手把 chunk 拉下来，点开时无需再等网络
 - 联系方式与页脚带 Email / GitHub / Bilibili / Pixiv / X / Telegram 入口（CC0 `simple-icons` 品牌标志），全部渲染为真实 `<a>`（外链带 `noopener noreferrer`），可中键新标签打开
 - 视频板块是「点击播放」：先显示视频封面（1280×720 WebP，25KB，懒加载——它在第六屏下方，不与首屏抢带宽）+ 播放键，点一下才注入带 `autoplay=1` 的 B 站播放器 iframe。点击目标在同文档里，不存在跨域 iframe「第一下只激活、第二下才播」的问题（iOS Safari 上尤其明显）；不看视频的访客完全不下载播放器（几 MB 的 JS），`preconnect` 仍提前建好连接，点开时省掉 DNS + TLS（`components/video-player.tsx`）。容器 1440px 上限，宽屏接近满幅
-- 实战项目采用「上方大面积展示 + 下方三行渐暗竖向滚轮切歌菜单」（`components/ui/project-album-menu.tsx`）：上方展示当前选中项目的黑胶封套视窗、完整介绍、技术标签、GitHub/演示真实 `<a>` 入口与 10 段曲目跳转条；下方竖向菜单每次仅显示 3 条（第 1 项高亮、第 2/3 项逐级变暗并带底部渐隐遮罩），支持鼠标滚轮上下切换、触屏滑切、点击与方向键 / Home / End 键盘导航
+- 实战项目采用「上方大面积展示 + 下方三行渐暗竖向滚轮切歌菜单」（`components/ui/project-album-menu.tsx`）：上方展示当前选中项目的黑胶封套视窗、完整介绍、技术标签、GitHub/演示真实 `<a>` 入口与 11 段全曲目跳转条；下方竖向菜单每次仅显示 3 条（第 1 项高亮、第 2/3 项逐级变暗并带底部渐隐遮罩），支持鼠标滚轮上下切换（首尾边界自动放行页面滚动）、触屏水平滑切、点击与方向键 / Home / End 键盘导航
 - 全站深色玻璃拟态面板，白色文字系统，任意液滴位置下保持可读（Safari 上大面积卡片自动降级为不透明深色底，见「Safari 性能专项」）
-- Safari / iOS 性能专项：逐字动画纯 CSS transition（合成器动画）、卡片对 WebKit 去大面积 backdrop 模糊、逐字 blur 超过 48 单元自动关闭，均经 Playwright WebKit 实测归因
+- Safari / iOS 性能专项：揭示动画纯 CSS transition（合成器动画）、卡片对 WebKit 去大面积 backdrop 模糊、`RevealText` 超过 48 单元自动关闭 blur，均经 Playwright WebKit 实测归因
 - 按钮采用指针扩散填充动画：圆形背景从鼠标进入的位置展开铺满、文字反色（`components/ui/origin-button.tsx`）；Hero 标题按平衡占位居于视口正中，双行动按钮随后上浮入场
 - SEO 与抓取：`app/sitemap.ts` / `app/robots.ts` 在构建期生成 `sitemap.xml` 与 `robots.txt`（静态导出原生支持，无需额外服务；sitemap 的 url 必须写绝对地址——传相对路径产物里就是 `<loc>/</loc>`，metadataBase 不会替它补全）
 - 键盘无障碍：页面第一个可聚焦元素是「跳到主内容」链接（`.skip-link` 平时用 transform 移出视口，Tab 聚焦时浮现；文案跟随当前语言），`<SiteNav />` 置于 `<main id="main">` 之外、回车直达正文，页脚 `<footer>` 位于 `</main>` 之外构成原生 `contentinfo` 地标；全站统一一档 `:focus-visible` 白色描边；灯箱为模态焦点锁（打开时定位关闭钮，翻页保留当前按钮焦点，Esc 关闭后还原焦点）；语言选择的 localStorage 读写带异常处理
@@ -78,22 +78,30 @@ personal-website/
 │       ├── liquid-metal-hero.tsx               # Hero 区
 │       ├── origin-button.tsx                   # 指针扩散填充按钮（支持 href 渲染真实 <a>）
 │       ├── project-album-menu.tsx              # 上方大展示 + 下方三行渐暗竖向滚轮切歌菜单
-│       └── reveal-text.tsx                     # 逐字模糊上浮揭示动画（纯 CSS transition）
+│       └── reveal-text.tsx                     # 整行/逐字模糊上浮揭示动画（纯 CSS transition）
 ├── lib/
 │   ├── favicon-inline.ts         # 主图标的圆角 PNG 内联 data URI
-│   ├── i18n.ts                   # 四语（zh / en / ja / zh-TW）文案字典（含 10 个实战项目数据）
+│   ├── i18n.ts                   # 四语（zh / en / ja / zh-TW）文案字典（含 11 个实战项目文案）
 │   ├── image-variants.ts         # 由脚本生成的图片变体清单
+│   ├── origin-math.ts            # OriginButton 指针覆盖圆径几何计算
+│   ├── projects.ts               # 11 个实战项目单一事实源（repo/demo）与曲目步进纯函数
+│   ├── reveal-units.ts           # RevealText 码点拆字与 BLUR_UNIT_CAP 常量
 │   ├── ui-kit.ts                 # 全站共用样式常量 + rAF 合批卡片 spotlight 追踪
 │   ├── use-in-view.ts            # 单例 IntersectionObserver「进入视口一次」钩子
 │   └── utils.ts                  # cn() 工具函数
 ├── public/
 │   ├── favicon-<hash8>.jpg        # apple-touch-icon 用（直角、整幅不透明，256×256）
 │   ├── favicon-rounded-<hash8>.png # 标签页图标（128×128 圆角，四角透明）
-│   └── images/                   # 4 张插画的 3864×2176 原图（WebP q90）+ AVIF/WebP 封面变体
+│   ├── images/                   # 4 张插画的 3864×2176 原图（WebP q90）+ AVIF/WebP 封面变体
+│   └── momotalk/                 # 静态托管的 MomoTalk v1.30.1 Web 版子应用（含 AI/语音扩展）
 ├── assets/
 │   └── favicon-master.png       # 站点图标/分享卡源图（不进 public/，运行时无请求）
 ├── scripts/
-│   └── generate-images.mjs       # 母版 → 响应式变体生成脚本
+│   ├── generate-images.mjs       # 母版 → 响应式变体生成脚本
+│   └── run-tests.mjs             # 零新增依赖测试运行器（tsc 编译 + node --test）
+├── tests/
+│   ├── core-logic.test.ts        # 拆字/圆径/项目步进/四语一致性单元测试
+│   └── site-contracts.test.ts    # 注水/Tailwind/防回归/静态产物契约测试
 ├── components.json               # shadcn/ui 配置（组件均手动创建、按站点用法裁剪）
 ├── next.config.js                # output:"export" 静态导出 + images.unoptimized
 ├── tailwind.config.ts            # content 必须含 app/ components/ lib/ 三处（见坑 10）
@@ -111,11 +119,15 @@ personal-website/
 npm install
 npm run dev
 # 打开 http://localhost:3000
+
+# 构建并运行仓库内置测试套件
+npm run build
+npm test
 ```
 
 ## 依赖与安全告警
 
-`package.json` 里的 `overrides` 只做一件事：把**开发期**依赖链里几个有安全告警的传递依赖顶到修复版（`postcss` / `postcss-selector-parser` / `glob`——分别来自 tailwindcss 与 eslint-config-next）。next 14.2.35 把 postcss 精确钉在 8.4.31，不改 override 它的嵌套副本升不上去。改动经过验证：**CSS 产物逐字节一致**（23720 字节、类名集合一致）、lint 与 45 项可点性回归全过，可以放心留着。
+`package.json` 里的 `overrides` 只做一件事：把**开发期**依赖链里几个有安全告警的传递依赖顶到修复版（`postcss` / `postcss-selector-parser` / `glob`——分别来自 tailwindcss 与 eslint-config-next）。next 14.2.35 把 postcss 精确钉在 8.4.31，不改 override 它的嵌套副本升不上去。改动经过验证：**CSS 产物逐字节一致**（23720 字节、类名集合一致）、lint 与回归校验全过，可以放心留着。
 
 `npm audit` 还剩 6 项，根在两个包：tailwindcss 3.4.19（其 `braces` 链的上游至今没有修复版，只能整体换 Tailwind 4）与 next 14.2.35（告警全是服务端运行时 CVE）。本站是 `output: "export"` 纯静态导出、跑在 GitHub Pages 上，运行期没有 Next 服务器，这些 CVE 一条都不适用；要彻底清零需升级 next 15/16 + Tailwind 4 的破坏性迁移，对静态部署没有运行时收益，详见 RELAY 的评估记录。
 
@@ -147,7 +159,7 @@ node scripts/generate-images.mjs
 
 母版清单在 `scripts/generate-images.mjs` 顶部的 `NAMES` 数组里，新增图片要同步加进去。`findMaster` 会优先读取目录中放入的新原生图（`.png`/`.jpg`/`.webp`），只有找不到新原图时才回退复用既有的 `-full-*.webp`（且跳过再次 q90 压缩），所以换图只需放新原图重跑，调整变体质量只需直接重跑。脚本会自动清理不再被引用的旧哈希孤儿变体，重跑幂等不留冗余文件。
 
-**高清原图为 1:1 分辨率 + q90 有损压缩**（2026-10 起保持直出分辨率；2026-10-10 从 lossless 改 q90 有损）：ComfyUI 直出 3864×2176 PNG 单张 10~12MB，WebP lossless 后每张 6.4~7.7MB（四张 27.8MB）对弱网灯箱加载过重——改 q90 有损后每张 0.5~1MB（四张约 2.8MB，**-90%**），分辨率不变、肉眼与无损难辨。只在灯箱打开与画廊预热时加载，首屏不为它付流量；省流量模式（Save-Data）连预热都不做。
+**高清原图为 1:1 分辨率 + q90 有损压缩**（2026-10 起保持直出分辨率；2026-10-10 从 lossless 改 q90 有损）：ComfyUI 直出 3864×2176 PNG 单张 10~12MB，WebP lossless 后每张 6.4~7.7MB（四张 27.8MB）对弱网灯箱加载过重——改 q90 有损后每张 0.5~1MB（四张约 2.76MB，**`-90%`**；加上 `public/images/` 全部封面变体共 3.44MB；主站未合入 `/momotalk` 前产物约 5.1MB，合入 `public/momotalk/` 静态子应用约 17.65MB 后 `public/` 合计 21.21MB）。只在灯箱打开与画廊预热时加载，首屏不为它付流量；省流量模式（Save-Data）连预热都不做。
 
 封面变体统一从 `full` 母版缩放；直接复用已生成 `-full-*.webp` 时不再重复做有损压缩，重跑脚本只会产出完全一致的哈希文件名，做到真正的幂等重跑。
 
@@ -258,13 +270,13 @@ iMessage 对链接预览缓存很凶：部署后老会话里可能仍是旧样�
 
 **移动端菜单（`site-nav.tsx`）**：两个用户截图反馈过的观感问题，根因都不在「菜单」本身。① 色差：标题行自带 `bg-black/50`，展开的菜单面板又自带一层 `bg-black/70` + 模糊，两层半透明合成后面板比标题行黑一截，交界一道缝——半透明背景不能跟着 DOM 嵌套各自带一份，面板会和祖先层复合。改成标题行与菜单共用外层唯一一层背景，任何状态同色。② 生硬：面板原是 `{menuOpen && …}` 条件渲染，一出现就是终态、没有中间帧。改为面板常驻 DOM + `grid-template-rows: 0fr → 1fr` 过渡（内容高度未知也能平滑展开，比 `max-height` 估高精确），0fr 态 `visibility: hidden` 并用 `transition: visibility 0s linear 0.32s` 延迟切换，两个方向都先播动画再改可见性；`prefers-reduced-motion` 下直接关过渡。配套的回归断言也要跟着换：面板常驻后 DOM 里同类链接恒为全量，「收起」不能再数元素个数，要看高度 + `visibility` + `aria-hidden` + 不可聚焦（顺带一个 WebKit 探针坑：`checkVisibility()` 不认祖先的 `visibility: hidden`，判定隐藏要用继承后的计算值；零高裁剪容器里的链接也仍有布局矩形，命中测试扫描必须先按可见性过滤候选）。
 
-**竖向三行滚轮项目菜单（`project-album-menu.tsx`）**：改为「上方大面积当前项目展示 + 下方三行由亮到暗渐隐的竖向切歌菜单」。每次仅渲染 3 条可见曲目（当前高亮 + 后两首逐级变暗并配合 `.playlist-fade-mask` 底部渐隐），菜单容器独立监听 `{ passive: false }` 的 `wheel` 事件（带方向重置与 160ms 冷却防触控板连跳），同时保留顶部 10 段进度条便于一键直达任意项目及方向键 / `Home` / `End` 键盘导航。
+**竖向三行滚轮项目菜单（`project-album-menu.tsx`）**：改为「上方大面积当前项目展示 + 下方三行由亮到暗渐隐的竖向切歌菜单」。每次仅渲染 3 条可见曲目（当前高亮 + 后两首逐级变暗并配合 `.playlist-fade-mask` 底部渐隐），菜单容器独立监听 `{ passive: false }` 的 `wheel` 事件（带方向重置与 `90ms` 冷却防触控板连跳，首项上滚 / 末项下滚自动放行页面自然滚动），触屏改为 `[touch-action:pan-y]` + 水平轻扫切歌以保留纵向页面滚动，同时保留顶部 11 段全曲目进度条便于一键直达任意项目及方向键 / `Home` / `End` 键盘导航。
 
-**动画零依赖**：站点曾用 framer-motion 驱动按钮填充、卡片入场与灯箱，后来发现它不适合大量元素的逐帧动画（见下面第 8 条与「Safari 性能专项」），先把逐字揭示改成了纯 CSS；再盘点剩余用途——区块入场是「透明 + 下移 → 原位」的一次性淡入、按钮填充是 transform 过渡、按下反馈是 :active、灯箱是遮罩淡入淡出——全都是 CSS 原生表达，为一个按钮动画背整座库不值，于是 framer-motion 整个移除（First Load JS 146kB → 120kB，页面代码块 58.6kB → 32.4kB；此后增量到 122kB / 34.2kB，多出的来自视频点击播放组件与两张项目卡）。现在的分工：进入视口的触发用自写 IO 钩子 `lib/use-in-view.ts`，区块入场包装在 `components/enter-block.tsx`，过渡本体全在 `globals.css`。**新增动画先问一句能不能一行 CSS 写出来**；确实需要 JS 驱动的，也别为此重新引入动画库。注意 CSS 动画不要用 Tailwind 的 `-translate-x-1/2` 之类工具类与内联 transform 混写同一属性（`origin-button.tsx` 的填充圆是「平移居中 + 缩放」写进同一个 transform 的例子）。
+**动画零依赖**：站点曾用 framer-motion 驱动按钮填充、卡片入场与灯箱，后来发现它不适合大量元素的逐帧动画（见下面第 8 条与「Safari 性能专项」），先把揭示动效改成了纯 CSS；再盘点剩余用途——区块入场是「透明 + 下移 → 原位」的一次性淡入、按钮填充是 transform 过渡、按下反馈是 :active、灯箱是遮罩淡入淡出——全都是 CSS 原生表达，为一个按钮动画背整座库不值，于是 framer-motion 整个移除（First Load JS 146kB → 120kB，页面代码块 58.6kB → 32.4kB；此后增量到 122kB / 34.2kB，多出的来自视频点击播放组件与后续新增项目卡）。现在的分工：进入视口的触发用自写 IO 钩子 `lib/use-in-view.ts`，区块入场包装在 `components/enter-block.tsx`，过渡本体全在 `globals.css`。**新增动画先问一句能不能一行 CSS 写出来**；确实需要 JS 驱动的，也别为此重新引入动画库。注意 CSS 动画不要用 Tailwind 的 `-translate-x-1/2` 之类工具类与内联 transform 混写同一属性（`origin-button.tsx` 的填充圆是「平移居中 + 缩放」写进同一个 transform 的例子）。
 
 **跨域 iframe 的第一下点击**：播放器 iframe 里 B 站自己的播放键，在 iOS Safari 上第一下点击常常只用来「激活」iframe 本身，要按第二下才开始播（用户反馈「视频点击播放不灵」）。对策不是调 iframe 参数，而是把点击目标挪到同文档：封面 + 播放键是本站的 `<button>`，点击注入带 `autoplay=1` 的播放器——用户手势真实、注入即播，还顺带把播放器的下载推迟到用户真想看时（`components/video-player.tsx`）。附带副作用：**首次开播是否带声由浏览器策略决定，嵌入方无法覆盖**——桌面 Chromium 系（`allow="autoplay"` 权限属性 + 本次点击手势）带声开播；WebKit（Safari 与 iOS 全部浏览器）有站点隔离，父文档的手势传不进跨域 iframe 文档，自动播放一律降为静音起步，播放器自带「点击恢复音量」一键恢复（YouTube 等嵌入同样如此）。试过并排除的绕法：`muted=0` 参数、播放器 postMessage 音量命令（协议里只有 play/pause 一类，没有音量命令）、同步插入 iframe、`allow` 变体矩阵，以及「不用 iframe、改用直链 mp4 + 原生 `<video>`」——B 站 playurl API 带 Origin 头直接 403（主动拦跨源）、mp4 直链带外站 Referer 也 403（防盗链），纯静态站点没有服务端可代理，此路不通。
 
-**逐字揭示动画（`reveal-text.tsx`）**，十五个坑都实测过，改这个文件前值得先看：
+**文字揭示动画（`reveal-text.tsx`）**，十五个坑都实测过，改这个文件前值得先看（注：默认已改为 `stagger = 0` 整行同时揭示以消除断句并降低 DOM 节点数；若需局部逐字错峰，可显式传 `stagger > 0`）：
 
 1. **拆字必须按码点**（`Array.from(input)`），不能用正则的 `[\s\S]`——后者按 UTF-16 码元匹配，会把 emoji 拆成孤立代理项，而孤立代理项在服务端序列化与客户端 hydrate 时结果不同，触发 React 注水失败，整棵服务端树被丢弃后 `useInView` 的观察器全部失效，表现为全站文字停在不可见状态。
 2. **每个单元自己驱动动画**，不要依赖 framer 的父子 variant 传播——传播只在父级首次切换 variant 时发生，之后新挂载的子元素（切换语言时就会出现）接不上，会永远停在 hidden。

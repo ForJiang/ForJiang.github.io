@@ -81,19 +81,18 @@ export default function MouseTrail() {
     let running = false;
     let lastFrame = performance.now();
 
-    const diamond = (x: number, y: number, size: number, rot: number, fill: string) => {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-      ctx.fillStyle = fill;
+    const diamond = (x: number, y: number, size: number, rot: number, alpha: number) => {
+      const cos = Math.cos(rot);
+      const sin = Math.sin(rot);
+      const rx = size * 0.62;
+      ctx.globalAlpha = alpha;
       ctx.beginPath();
-      ctx.moveTo(0, -size);
-      ctx.lineTo(size * 0.62, 0);
-      ctx.lineTo(0, size);
-      ctx.lineTo(-size * 0.62, 0);
+      ctx.moveTo(x + sin * size, y - cos * size);
+      ctx.lineTo(x + cos * rx, y + sin * rx);
+      ctx.lineTo(x - sin * size, y + cos * size);
+      ctx.lineTo(x - cos * rx, y - sin * rx);
       ctx.closePath();
       ctx.fill();
-      ctx.restore();
     };
 
     const start = () => {
@@ -136,20 +135,21 @@ export default function MouseTrail() {
       if (pts.length > 1) {
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
+        ctx.strokeStyle = "#fff";
         for (let i = 1; i < pts.length; i++) {
           const p0 = pts[i - 1];
           const p1 = pts[i];
           const fade = 1 - (now - p1.t) / LIFE;
           if (fade <= 0) continue;
           /* 光晕层 */
-          ctx.strokeStyle = `rgba(255,255,255,${(0.16 * fade).toFixed(3)})`;
+          ctx.globalAlpha = 0.16 * fade;
           ctx.lineWidth = 11 * fade;
           ctx.beginPath();
           ctx.moveTo(p0.x, p0.y);
           ctx.lineTo(p1.x, p1.y);
           ctx.stroke();
           /* 亮芯层 */
-          ctx.strokeStyle = `rgba(255,255,255,${(0.85 * fade).toFixed(3)})`;
+          ctx.globalAlpha = 0.85 * fade;
           ctx.lineWidth = 2.6 * fade;
           ctx.beginPath();
           ctx.moveTo(p0.x, p0.y);
@@ -157,11 +157,13 @@ export default function MouseTrail() {
           ctx.stroke();
         }
         /* 头部光点 */
+        ctx.globalAlpha = 1;
         const head = pts[pts.length - 1];
         ctx.drawImage(glowCanvas, head.x - 24, head.y - 24, 48, 48);
       }
 
       /* 水晶碎粒：基于真实 dt 积分，在 120Hz/144Hz 屏幕下速度与衰减一致 */
+      ctx.fillStyle = "#fff";
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.life -= p.decay * dt;
@@ -174,15 +176,10 @@ export default function MouseTrail() {
         p.vy += 60 * dt;
         p.rot += p.vr * dt;
         const a = Math.max(0, p.life);
-        diamond(
-          p.x,
-          p.y,
-          p.size * a,
-          p.rot,
-          `rgba(255,255,255,${(a * 0.9).toFixed(3)})`
-        );
+        diamond(p.x, p.y, p.size * a, p.rot, a * 0.9);
       }
 
+      ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
 
       if (pts.length || particles.length) {

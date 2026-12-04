@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "rootDir": ".",
+    "incremental": false
+  },
+  "include": [
+    "lib/reveal-units.ts",
+    "lib/origin-math.ts",
+    "lib/projects.ts",
+    "lib/i18n.ts",
+    "tests/**/*.ts"
+  ]
+}

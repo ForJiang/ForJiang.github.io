@@ -93,6 +93,7 @@
       test: '測試', reply: '生成回覆', hint: '相容 OpenAI /v1/chat/completions：本地模型目前支援 Ollama（http://127.0.0.1:11434/v1）；雲端支援 DeepSeek、OpenAI、Moonshot 等。',
       autoSwitched: '本機未安裝預設模型，已自動切換為：{model}',
       ollamaOffline: '無法連線本機 Ollama（127.0.0.1:11434），請先安裝並啟動 Ollama（詳見「更多 → 教學」）',
+      ollamaHttpsCors: '目前為 HTTPS 靜態網頁，瀏覽器可能會攔截對本機 http://127.0.0.1:11434 的連線（混合內容 / CORS）。請在啟動 Ollama 時設定 OLLAMA_ORIGINS="*" 允許跨域，或改用支援 HTTPS 的雲端 API。',
       ollamaNoModel: '已連線本機 Ollama，但尚未下載聊天模型（請執行 ollama pull qwen2.5:7b 或 qwen2.5:1.5b）',
       personaTitle: '目前學生人設', personaHint: '可為目前學生單獨編輯人設', personaSave: '儲存', personaClear: '恢復預設', personaSaved: '已儲存人設與補充設定，後續對話立即生效',
       personaBtnTitle: '學生人設', personaBaseLabel: '角色人設',
@@ -115,6 +116,7 @@
       test: 'Test', reply: 'Generate reply', hint: 'OpenAI-compatible /v1/chat/completions: local chat currently supports Ollama (http://127.0.0.1:11434/v1); also supports DeepSeek, OpenAI, Moonshot cloud APIs.',
       autoSwitched: 'Default model not installed locally — auto-switched to: {model}',
       ollamaOffline: 'Cannot reach local Ollama (127.0.0.1:11434). Please install and launch Ollama first (see More → Tutorials).',
+      ollamaHttpsCors: 'This page is served over HTTPS, so the browser may block requests to local http://127.0.0.1:11434 (Mixed Content / CORS). Launch Ollama with OLLAMA_ORIGINS="*" allowed, or use an HTTPS cloud API.',
       ollamaNoModel: 'Connected to local Ollama, but no chat model is downloaded yet (run: ollama pull qwen2.5:7b or qwen2.5:1.5b).',
       personaTitle: 'Student Persona', personaHint: 'Edit the base persona for this student', personaSave: 'Save', personaClear: 'Reset', personaSaved: 'Persona & supplemental context saved for this chat',
       personaBtnTitle: 'Student Persona', personaBaseLabel: 'Base Persona',
@@ -137,6 +139,7 @@
       test: 'テスト', reply: '返信を生成', hint: 'OpenAI互換 /v1/chat/completions に対応：ローカル実行は現在 Ollama（http://127.0.0.1:11434/v1）をサポート。DeepSeek、OpenAI、Moonshot 等にも対応。',
       autoSwitched: '既定モデルがローカルに未導入のため自動切替しました：{model}',
       ollamaOffline: 'ローカル Ollama（127.0.0.1:11434）に接続できません。Ollama を起動してください（その他 → チュートリアル参照）',
+      ollamaHttpsCors: 'HTTPS 静的ページからはブラウザによりローカル http://127.0.0.1:11434 への接続が遮断される場合があります（混在コンテンツ / CORS）。Ollama 起動時に OLLAMA_ORIGINS="*" を許可するか HTTPS クラウド API をご利用ください。',
       ollamaNoModel: 'Ollama に接続しましたがチャットモデルが未取得です（ollama pull qwen2.5:7b または qwen2.5:1.5b を実行してください）',
       personaTitle: 'この生徒のキャラ設定', personaHint: 'この生徒の基本設定を編集できます', personaSave: '保存', personaClear: 'リセット', personaSaved: 'キャラ設定と補足設定を保存しました',
       personaBtnTitle: '生徒設定', personaBaseLabel: 'キャラ設定',
@@ -236,6 +239,27 @@
     return true;
   }
 
+  function ollamaUnreachableError() {
+    const isHttpsStatic =
+      typeof location !== 'undefined' &&
+      location.protocol === 'https:' &&
+      window.__MMT_WEB_PROXY !== true;
+    if (isHttpsStatic) {
+      return new Error(
+        a(
+          'ollamaHttpsCors',
+          '当前为 HTTPS 静态网页，浏览器可能拦截对本机 http://127.0.0.1:11434 的请求（混合内容 / CORS）。请启动 Ollama 时设置 OLLAMA_ORIGINS="*" 允许跨域，或改用支持 HTTPS 的云端 API。',
+        ),
+      );
+    }
+    return new Error(
+      a(
+        'ollamaOffline',
+        '无法连接本机 Ollama（127.0.0.1:11434），请先安装并启动 Ollama（详见「更多 → 教程」）',
+      ),
+    );
+  }
+
   async function chatCompletion(messages, temperature) {
     const base = normalizeBaseUrl(S.baseUrl);
     const url = /\/chat\/completions$/i.test(base) ? base : (base + '/chat/completions');
@@ -261,7 +285,7 @@
           }, isOllama ? { options: { num_ctx: 8192 } } : {})), // 仅向 Ollama 端点附加 num_ctx
         });
         if (isOllama && r.status === 0) {
-          lastErr = new Error(a('ollamaOffline', '无法连接本机 Ollama（127.0.0.1:11434），请先安装并启动 Ollama（详见「更多 → 教程」）'));
+          lastErr = ollamaUnreachableError();
           break;
         }
         if (isOllama && r.status === 404 && !localRetried) {
@@ -332,7 +356,7 @@
         return (td.models || []).map((m) => m.name || m.model).filter(Boolean);
       }
       if (tr.status === 0) {
-        throw new Error(a('ollamaOffline', '无法连接本机 Ollama（127.0.0.1:11434），请先安装并启动 Ollama（详见「更多 → 教程」）'));
+        throw ollamaUnreachableError();
       }
       throw new Error('HTTP ' + tr.status);
     }

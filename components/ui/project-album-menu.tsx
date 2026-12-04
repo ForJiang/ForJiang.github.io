@@ -30,6 +30,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import OriginButton from "@/components/ui/origin-button";
+import { formatTrackNo, stepTrackIndex } from "@/lib/projects";
 import { BODY_SHADOW, GLASS_CARD, GLASS_TAG, TEXT_SHADOW, trackSpotlight } from "@/lib/ui-kit";
 import { cn } from "@/lib/utils";
 
@@ -68,10 +69,6 @@ const REPO_ICONS: Array<[string, LucideIcon]> = [
 function getTrackIcon(repo: string): LucideIcon {
   const matched = REPO_ICONS.find(([suffix]) => repo.endsWith(suffix));
   return matched ? matched[1] : Code2;
-}
-
-function formatTrackNo(index: number): string {
-  return String(index + 1).padStart(2, "0");
 }
 
 const ROW_STYLES = [
@@ -125,14 +122,19 @@ export default function ProjectAlbumMenu({
   const wheelAccRef = useRef(0);
   const wheelResetTimerRef = useRef(0);
   const lastSwitchAtRef = useRef(0);
-  const touchStartYRef = useRef<number | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const itemsLenRef = useRef(items.length);
   itemsLenRef.current = items.length;
+  const activeRef = useRef(0);
+  activeRef.current = items.length > 0 ? ((active % items.length) + items.length) % items.length : 0;
 
-  const stepTrack = (delta: 1 | -1, moveFocus = false) => {
+  const stepTrack = (delta: 1 | -1, moveFocus = false, wrap = true) => {
     const len = itemsLenRef.current;
     if (len === 0) return;
-    setActive((prev) => (((prev + delta) % len) + len) % len);
+    setActive((prev) => {
+      const normalized = ((prev % len) + len) % len;
+      return stepTrackIndex(normalized, delta, len, wrap);
+    });
     if (moveFocus) {
       rowRefs.current[0]?.focus();
     }
@@ -146,11 +148,20 @@ export default function ProjectAlbumMenu({
     if (!el) return;
 
     const onWheel = (e: WheelEvent) => {
-      // 仅拦截菜单容器内的滚轮，不阻断页面其他区域的正常滚动
-      e.preventDefault();
+      const len = itemsLenRef.current;
+      if (len <= 1) return;
       const rawDy =
         e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * 300 : e.deltaY;
       if (Math.abs(rawDy) < 0.5) return;
+
+      // 首项继续上滚或末项继续下滚时放行页面自然滚动，不卡死在项目板块内
+      const cur = activeRef.current;
+      if ((cur === 0 && rawDy < 0) || (cur === len - 1 && rawDy > 0)) {
+        wheelAccRef.current = 0;
+        return;
+      }
+
+      e.preventDefault();
 
       window.clearTimeout(wheelResetTimerRef.current);
       wheelResetTimerRef.current = window.setTimeout(() => {
@@ -172,7 +183,7 @@ export default function ProjectAlbumMenu({
           lastSwitchAtRef.current = now;
           const delta: 1 | -1 = wheelAccRef.current > 0 ? 1 : -1;
           wheelAccRef.current = 0;
-          stepTrackRef.current(delta);
+          stepTrackRef.current(delta, false, false);
         } else {
           // 冷却期内清空余量，避免触控板一次惯性滑动连跳多首
           wheelAccRef.current = 0;
@@ -229,18 +240,21 @@ export default function ProjectAlbumMenu({
   };
 
   const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
-    touchStartYRef.current = e.touches[0]?.clientY ?? null;
+    const t = e.touches[0];
+    touchStartRef.current = t ? { x: t.clientX, y: t.clientY } : null;
   };
 
   const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
-    const startY = touchStartYRef.current;
-    touchStartYRef.current = null;
-    if (startY === null) return;
-    const endY = e.changedTouches[0]?.clientY;
-    if (typeof endY !== "number") return;
-    const dy = endY - startY;
-    if (Math.abs(dy) > 32) {
-      stepTrack(dy < 0 ? 1 : -1);
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    if (!t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    // 纵向滑动交由浏览器滚动页面（pan-y），水平轻扫用于切歌
+    if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy)) {
+      stepTrack(dx < 0 ? 1 : -1);
     }
   };
 
@@ -363,7 +377,7 @@ export default function ProjectAlbumMenu({
             </div>
           </div>
 
-          {/* 底部 10 段可点曲目跳转条：全曲目常驻 DOM 便于直达与无障碍索引 */}
+          {/* 底部全曲目可点跳转条：常驻 DOM 便于直达与无障碍索引 */}
           <div className="flex items-center gap-1.5 pt-1" role="group" aria-label={trackListLabel}>
             {items.map((item, idx) => {
               const isCurrent = idx === safeIndex;
@@ -403,7 +417,7 @@ export default function ProjectAlbumMenu({
           ref={menuRef}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="relative select-none [touch-action:none]"
+          className="relative select-none [touch-action:pan-y]"
         >
           <div className="flex flex-col gap-2.5 playlist-fade-mask">
             {Array.from({ length: visibleCount }, (_, offset) => {

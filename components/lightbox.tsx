@@ -139,8 +139,17 @@ export default function Lightbox({ items, index, onClose, onNavigate }: Lightbox
     };
   }, []);
 
-  // 翻页重置图片就绪状态 + 同步检查缓存命中/极速失败竞态 + 按省流量策略预载相邻原图
+  const currentSrc = current?.src ?? "";
+  const prevSrc =
+    items.length > 0 ? items[(index - 1 + items.length) % items.length]?.src ?? "" : "";
+  const nextSrc =
+    items.length > 0 ? items[(index + 1) % items.length]?.src ?? "" : "";
+
+  // 翻页重置图片就绪状态 + 同步检查缓存命中/极速失败竞态 + 按省流量策略预载相邻原图。
+  // 依赖收窄为 URL 字符串而非 items 引用：语言切换或父组件重渲染时若图片 URL 不变，
+  // 不重置加载状态、也不重复发起预载。
   useEffect(() => {
+    if (!currentSrc) return;
     setFullLoaded(false);
     setFullFailed(false);
     const full = fullRef.current;
@@ -153,14 +162,13 @@ export default function Lightbox({ items, index, onClose, onNavigate }: Lightbox
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (conn?.saveData) return;
 
-    [index + 1, index - 1].forEach((i) => {
-      const neighbor = items[(i + items.length) % items.length];
-      if (neighbor) {
+    [nextSrc, prevSrc].forEach((src) => {
+      if (src && src !== currentSrc) {
         const im = new Image();
-        im.src = neighbor.src;
+        im.src = src;
       }
     });
-  }, [index, items]);
+  }, [currentSrc, prevSrc, nextSrc]);
 
   const onStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;

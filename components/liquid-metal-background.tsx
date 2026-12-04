@@ -51,6 +51,32 @@ export default function LiquidMetalBackground() {
     if (reducedMotion) return;
     let cancelled = false;
     let raf = 0;
+    const timers = new Set<number>();
+    let onVisChange: (() => void) | null = null;
+
+    const sleep = (ms: number) =>
+      new Promise<void>((resolve) => {
+        const id = window.setTimeout(() => {
+          timers.delete(id);
+          resolve();
+        }, ms);
+        timers.add(id);
+      });
+
+    const waitUntilVisible = () => {
+      if (document.visibilityState === "visible") return Promise.resolve();
+      return new Promise<void>((resolve) => {
+        const handler = () => {
+          if (document.visibilityState === "visible") {
+            document.removeEventListener("visibilitychange", handler);
+            onVisChange = null;
+            resolve();
+          }
+        };
+        onVisChange = handler;
+        document.addEventListener("visibilitychange", handler);
+      });
+    };
 
     const getMount = (): ShaderMountLike | undefined => {
       const el = wrapRef.current?.firstElementChild as
@@ -64,8 +90,8 @@ export default function LiquidMetalBackground() {
      * 紧跟其后的几帧是几十毫秒的长帧——不剔掉的话 p95 会被污染，每一档都会被
      * 误判成「带不动」而一路降到底（实测过）。所以先等连续 8 帧回到正常时长
      * 再正式采样 60 帧，判档值取中位数与 p90×0.8 的较大者：中位数抗个别毛刺，
-     * p90 项保留对持续卡顿的惩罚。稳定等待超过 ~4s（8×30 次）视为该档完全
-     * 带不动，直接判失败。
+     * p90 项保留对持续卡顿的惩罚。后台标签页 rAF 限频期间暂停计数避免误降档；
+     * 前台稳定等待超过 ~4s（240 帧）视为该档带不动，触发降档。
      */
     const measureFrameTime = () =>
       new Promise<number>((resolve) => {
@@ -74,10 +100,17 @@ export default function LiquidMetalBackground() {
         let stable = 0;
         let ticks = 0;
         const tick = (now: number) => {
+          if (cancelled) return;
+          if (document.visibilityState !== "visible") {
+            stable = 0;
+            last = now;
+            raf = requestAnimationFrame(tick);
+            return;
+          }
           const d = now - last;
           last = now;
           if (++ticks > 240) {
-            resolve(999); // 始终稳定不下来，按最差处理触发降档
+            resolve(999); // 前台始终稳定不下来，按最差处理触发降档
             return;
           }
           if (d > 33) {
@@ -104,17 +137,21 @@ export default function LiquidMetalBackground() {
       });
 
     (async () => {
-      // 等待 shader 挂载完成
+      // 等待 shader 挂载完成且处于前台可见状态
       for (let i = 0; i < 40 && !getMount(); i++) {
-        await new Promise((r) => setTimeout(r, 100));
+        await sleep(100);
         if (cancelled) return;
       }
       for (let i = 0; i < QUALITY_TIERS.length; i++) {
         if (cancelled) return;
+        await waitUntilVisible();
+        if (cancelled) return;
         // 索引 0 已由 JSX maxPixelCount 初始化，跳过重复调用 setMaxPixelCount 引发的重编空等
         if (i > 0) {
           getMount()?.setMaxPixelCount?.(QUALITY_TIERS[i]);
-          await new Promise((r) => setTimeout(r, 500)); // 等 resize 与合成稳定
+          await sleep(500); // 等 resize 与合成稳定
+          if (cancelled) return;
+          await waitUntilVisible();
           if (cancelled) return;
         }
         const effectiveMs = await measureFrameTime();
@@ -126,6 +163,12 @@ export default function LiquidMetalBackground() {
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.clear();
+      if (onVisChange) {
+        document.removeEventListener("visibilitychange", onVisChange);
+        onVisChange = null;
+      }
     };
   }, [reducedMotion]);
 

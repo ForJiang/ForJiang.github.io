@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "node scripts/run-tests.mjs"
   },
   "dependencies": {
     "@paper-design/shaders-react": "^0.0.81",
@@ -35,6 +36,6 @@
   },
   "author": "ForJiang <jianghaoda.1@outlook.com> (https://github.com/ForJiang)",
   "license": "GPL-3.0",
-  "description": "ForJiang 的个人主页：十个纯静态、可离线使用的网页工具 + AI 插画与演示视频。",
+  "description": "ForJiang 的个人主页：十一个纯静态、可离线使用的网页工具 + AI 插画与演示视频。",
   "homepage": "https://forjiang.github.io"
 }

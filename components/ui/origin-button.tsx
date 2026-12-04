@@ -6,22 +6,12 @@
  */
 
 import * as React from "react";
+import { getCoverDiameter } from "@/lib/origin-math";
 import { cn } from "@/lib/utils";
 
-type Tone = "solid" | "glass";
+export { getCoverDiameter };
 
-/** 圆形填充的直径：取指针位置到按钮四个角的最大距离 ×2，保证铺满整个按钮 */
-function getCoverDiameter(width: number, height: number, x: number, y: number) {
-  return Math.ceil(
-    2 *
-      Math.max(
-        Math.hypot(x, y),
-        Math.hypot(width - x, y),
-        Math.hypot(x, height - y),
-        Math.hypot(width - x, height - y)
-      )
-  );
-}
+type Tone = "solid" | "glass";
 
 interface OriginButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /**
@@ -67,10 +57,9 @@ export default function OriginButton({
   const [coverSize, setCoverSize] = React.useState(0);
   const isDisabled = Boolean(disabled);
 
-  const updateOrigin = React.useCallback((x: number, y: number) => {
-    const node = nodeRef.current;
-    if (!node) return;
-    const rect = node.getBoundingClientRect();
+  const updateOrigin = React.useCallback((x: number, y: number, measuredRect?: DOMRect) => {
+    const rect = measuredRect ?? nodeRef.current?.getBoundingClientRect();
+    if (!rect) return;
     setOrigin({ x, y });
     setCoverSize(getCoverDiameter(rect.width, rect.height, x, y));
   }, []);
@@ -78,7 +67,7 @@ export default function OriginButton({
   const updateOriginFromPointer = React.useCallback(
     (event: React.PointerEvent<HTMLElement>) => {
       const rect = event.currentTarget.getBoundingClientRect();
-      updateOrigin(event.clientX - rect.left, event.clientY - rect.top);
+      updateOrigin(event.clientX - rect.left, event.clientY - rect.top, rect);
     },
     [updateOrigin]
   );
@@ -87,7 +76,7 @@ export default function OriginButton({
     const node = nodeRef.current;
     if (!node) return;
     const rect = node.getBoundingClientRect();
-    updateOrigin(rect.width / 2, rect.height / 2);
+    updateOrigin(rect.width / 2, rect.height / 2, rect);
   }, [updateOrigin]);
 
   const showFill = !isDisabled && (hovered || isPressed);
@@ -96,7 +85,9 @@ export default function OriginButton({
   React.useLayoutEffect(() => {
     const node = nodeRef.current;
     if (!(node && showFill)) return;
+    let active = true;
     const measure = () => {
+      if (!active) return;
       const rect = node.getBoundingClientRect();
       setCoverSize(getCoverDiameter(rect.width, rect.height, origin.x, origin.y));
     };
@@ -104,8 +95,13 @@ export default function OriginButton({
     const observer = new ResizeObserver(measure);
     observer.observe(node);
     const fonts = document.fonts;
-    if (fonts?.ready) fonts.ready.then(measure).catch(() => undefined);
-    return () => observer.disconnect();
+    if (fonts?.ready) {
+      fonts.ready.then(measure).catch(() => undefined);
+    }
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
   }, [showFill, origin.x, origin.y]);
 
   const toneClasses =
