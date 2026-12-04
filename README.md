@@ -24,7 +24,7 @@
 | [AR 取景器](https://github.com/ForJiang/arcam) | 照片或实时相机里把立绘/MMD 3D 模型按针孔透视贴地摆放，接触阴影、批量出图、一键抠图、导出配方 | [试用](https://forjiang.github.io/arcam/) |
 | [AL-1S 爱丽丝终端](https://github.com/ForJiang/AL-1S) | 蔚蓝档案·天童爱丽丝主题粉丝站：中/日/英/繁四语角色终端（档案/数值/技能/语音/MomoTalk 模拟），纯静态零依赖 | [试用](https://forjiang.github.io/AL-1S/) |
 | [Token 可视化](https://github.com/ForJiang/token) | 把一句话拆成一个个 Token 的可视化：真实 GPT 词表（o200k/cl100k/p50k/r50k）本地切分、悬停读 Token ID、关系图谱，四语界面 | [试用](https://forjiang.github.io/token/) |
-| [MomoTalk 桃信](https://github.com/ForJiang/MomoTalk) | 蔚蓝档案 MomoTalk 通讯模拟与 AI 对话应用：内建全角色学生库、对话内人设补充设定、本地 Ollama/云端 LLM 接入、语音合成与深浅色模式，支持四语与多端 | [试用](https://forjiang.github.io/MomoTalk) |
+| [MomoTalk 桃信](https://github.com/ForJiang/MomoTalk) | 蔚蓝档案 MomoTalk 通讯模拟与 AI 对话应用：内建全角色学生库、对话内人设补充设定、本地 Ollama/云端 LLM 接入、语音合成与深浅色模式，支持四语与多端 | [试用](https://forjiang.github.io/MomoTalk/) |
 
 ## 功能
 
@@ -332,6 +332,6 @@ iMessage 对链接预览缓存很凶：部署后老会话里可能仍是旧样�
 | [World Clock](https://github.com/ForJiang/time) | Fullscreen world clock: 4-level geolocation + centered second-level time, hand-drawn world map with a live day/night terminator by longitude (Meeus algorithm, Python/JS dual implementation) | [Try](https://forjiang.github.io/time/) |
 | [AR Viewfinder](https://github.com/ForJiang/arcam) | Place character art / MMD 3D models into photos or the live camera with pinhole perspective: contact shadows, batch rendering, one-click matting, recipe export | [Try](https://forjiang.github.io/arcam/) |
 | [AL-1S Terminal](https://github.com/ForJiang/AL-1S) | Blue Archive Tendou Aris fan site: 4-language character terminal (profile / stats / skills / voice / MomoTalk simulator), pure static zero-dependency | [Try](https://forjiang.github.io/AL-1S/) |
-| [MomoTalk](https://github.com/ForJiang/MomoTalk) | Blue Archive MomoTalk chat simulator & AI roleplay app: full student roster, in-chat persona & supplemental lore editing, local Ollama / cloud LLM chat, TTS, light/dark mode, 4-language UI & multi-platform | [Try](https://forjiang.github.io/MomoTalk) |
+| [MomoTalk](https://github.com/ForJiang/MomoTalk) | Blue Archive MomoTalk chat simulator & AI roleplay app: full student roster, in-chat persona & supplemental lore editing, local Ollama / cloud LLM chat, TTS, light/dark mode, 4-language UI & multi-platform | [Try](https://forjiang.github.io/MomoTalk/) |
 
 License: [GPL-3.0](LICENSE) © 2026 ForJiang
